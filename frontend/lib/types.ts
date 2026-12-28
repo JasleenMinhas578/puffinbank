@@ -2,7 +2,11 @@ export type Role = "customer" | "employee" | "admin";
 
 export type User = { id: string; email: string; full_name: string; role: Role };
 
-export type Card = { id: string; last4: string; status: "active" | "frozen" };
+export type Card = {
+  id: string; last4: string; status: "active" | "frozen";
+  /** Where the newest unfreeze request for this card stands, if there is one. */
+  unfreeze_request: "pending" | "approved" | "rejected" | null;
+};
 
 export type Account = {
   id: string;
@@ -22,6 +26,8 @@ export type Transaction = {
   created_at: string;
   direction: "in" | "out";
   counterparty_account_number: string;
+  counterparty_name: string;
+  description: string;
 };
 
 export type History = { account: Account; transactions: Transaction[] };
@@ -46,6 +52,12 @@ export type FraudAlert = {
   from_balance_cents: number;
   from_customer_name: string;
   to_account_number: string;
+  to_customer_name: string;
+  description: string;
+  typical_amount_cents: number;
+  sent_to_payee_before: number;
+  reviewed_at: string | null;
+  reviewed_by_name: string | null;
 };
 
 export type AgentReply = { reply: string; actions: { tool: string; ok: boolean }[] };
@@ -71,4 +83,22 @@ export type AuditEntry = {
   target_id: string | null;
   via_agent: boolean;
   detail: Record<string, unknown>;
+  red_flag: boolean;
+};
+
+export type AdminSummary = {
+  flags: Record<string, number>;
+  waiting: { held_transfers: number; unfreeze_requests: number; open_disputes: number; frozen_cards: number };
+  repeated_logins: { email: string; attempts: number; last_attempt: string }[];
+  models: { provider: string; model: string; calls: number; failed: number; average_ms: number }[];
+};
+
+export type Fund = {
+  id: string; ticker: string; name: string; kind: string; risk_level: number;
+  fee_percent: string; price_cents: number; summary: string;
+};
+export type Portfolio = {
+  total_cents: number;
+  holdings: { fund_id: string; ticker: string; name: string; risk_level: number; price_cents: number; units: string; value_cents: number }[];
+  orders: { id: string; side: "buy" | "sell"; amount_cents: number; units: string; created_at: string; ticker: string; name: string }[];
 };

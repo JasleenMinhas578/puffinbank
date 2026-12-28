@@ -18,9 +18,9 @@ export function BeakLine() {
 // `plain` leaves the beak line off, for the landing page where the black hero follows directly.
 export function TopBar({ user, plain = false, links: pageLinks = [] }: { user?: User; plain?: boolean; links?: { href: string; label: string }[] }) {
   const links = !user ? pageLinks : {
-    customer: [{ href: "/accounts", label: "Accounts and transfers" }, { href: "/assistant", label: "Puffin assistant" }, { href: "/ask", label: "Policy questions" }],
+    customer: [{ href: "/accounts", label: "Accounts and transfers" }, { href: "/invest", label: "Invest" }, { href: "/ask", label: "Policy questions" }],
     employee: [{ href: "/staff/fraud", label: "Fraud review" }, { href: "/staff/approvals", label: "Approvals" }, { href: "/ask", label: "Policy questions" }],
-    admin: [{ href: "/staff/audit", label: "Audit log" }, { href: "/ask", label: "Policy questions" }],
+    admin: [{ href: "/staff/audit", label: "Oversight" }, { href: "/ask", label: "Policy questions" }],
   }[user.role];
   return (
     <header className="bar">

@@ -1,3 +1,4 @@
+import { ChatWidget } from "@/components/ChatWidget";
 import { TopBar } from "@/components/TopBar";
 import { requireUser } from "@/lib/session";
 
@@ -7,8 +8,9 @@ export default async function BankLayout({ children }: { children: React.ReactNo
   const user = await requireUser();
   return (
     <>
-      <TopBar user={user} />
+      <TopBar user={user} plain />
       <main className="page">{children}</main>
+      <ChatWidget role={user.role} firstName={user.full_name.split(" ")[0]} />
     </>
   );
 }

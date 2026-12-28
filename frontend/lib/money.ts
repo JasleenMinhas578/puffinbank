@@ -76,5 +76,18 @@ export function formatDateTime(iso: string): string {
   return `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute} UTC`;
 }
 
+const day = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const time = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+
+/** "Monday, December 28, 2026", for grouping a statement by day. */
+export function formatDay(iso: string): string {
+  return day.format(new Date(iso));
+}
+
+/** "14:02", in UTC like every other time in the app. */
+export function formatTime(iso: string): string {
+  return time.format(new Date(iso));
+}
+
 /** The name customers see for each kind of account. */
 export const ACCOUNT_TYPE_NAMES = { checking: "Everyday", savings: "Savings" } as const;

@@ -175,3 +175,27 @@ def test_audit_log_cannot_be_changed_or_deleted(conn, pair):
         conn.execute("UPDATE audit_log SET action = 'edited'")
     with pytest.raises(psycopg.errors.RaiseException):
         conn.execute("DELETE FROM audit_log")
+
+
+def test_a_malformed_account_number_is_rejected(conn, pair):
+    alice, a, _, _ = pair
+    with pytest.raises(InvalidRequest, match="not a PuffinBank account number"):
+        send(conn, alice, a, {"account_number": "12345"}, 100)
+
+
+def test_a_frozen_account_cannot_receive(conn, bank, pair):
+    alice, a, bob, _ = pair
+    frozen = bank.account(bob, 0, status="frozen")
+    with pytest.raises(InvalidRequest, match="cannot receive"):
+        send(conn, alice, a, frozen, 100)
+    assert bank.balance(a) == 10_000
+
+
+def test_the_daily_limit_counts_held_transfers_too(conn, bank):
+    alice, bob = bank.user(), bank.user()
+    a, b = bank.account(alice, 2_000_000), bank.account(bob, 100)
+    send(conn, alice, a, b, 600_000, key="limit-key-01", scorer=lambda features: FraudResult(score=0.9, reasons=["Test"]))
+    with pytest.raises(InvalidRequest, match="daily limit"):
+        send(conn, alice, a, b, 500_000, key="limit-key-02")
+    send(conn, alice, a, b, 400_000, key="limit-key-03")  # exactly up to the limit is allowed
+    assert bank.balance(a) == 1_600_000  # only the completed one moved money

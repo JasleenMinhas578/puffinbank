@@ -53,9 +53,11 @@ export async function sendMoney(_previous: TransferState, form: FormData): Promi
   const to = String(form.get("to_account_number") ?? "").trim().toUpperCase();
   const cents = parseDollars(String(form.get("amount") ?? ""));
   const key = String(form.get("idempotency_key") ?? "");
+  const description = String(form.get("description") ?? "").trim().slice(0, 80);
 
   const fieldErrors: TransferState["fieldErrors"] = {};
   if (!to) fieldErrors.to = "Enter the account number to send to, for example PB10000233.";
+  else if (!/^PB[A-Z0-9]{8}$/.test(to)) fieldErrors.to = "Account numbers are PB followed by 8 characters, for example PB10000233.";
   if (cents === null) fieldErrors.amount = "Enter an amount in dollars and cents, for example 250.00.";
   else if (cents === 0) fieldErrors.amount = "The amount must be more than $0.00.";
   if (fieldErrors.to || fieldErrors.amount) return { outcome: "error", fieldErrors };
@@ -64,7 +66,7 @@ export async function sendMoney(_previous: TransferState, form: FormData): Promi
   try {
     result = await api<TransferResult>("/transfers", {
       method: "POST",
-      body: { from_account_id: from, to_account_number: to, amount_cents: cents, idempotency_key: key },
+      body: { from_account_id: from, to_account_number: to, amount_cents: cents, idempotency_key: key, description },
     });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
@@ -116,9 +118,46 @@ export async function decideApproval(_previous: DecisionState, form: FormData): 
   return {};
 }
 
+export type CardState = { error?: string; done?: string };
+
+/** A customer freezes their own card, or asks for it to be unfrozen. Unfreezing is only ever a request. */
+export async function changeCard(_previous: CardState, form: FormData): Promise<CardState> {
+  const id = String(form.get("card_id") ?? "");
+  const step = form.get("step") === "freeze" ? "freeze" : "unfreeze-request";
+  try {
+    await api(`/cards/${id}/${step}`, { method: "POST" });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    return { error: error instanceof ApiError ? error.message : "That could not be done. Nothing was changed." };
+  }
+  revalidatePath("/accounts");
+  return { done: step === "freeze" ? "The card is frozen." : "Your request was sent to a PuffinBank employee." };
+}
+
+export type OrderState = { ok?: boolean; message?: string };
+
+/** A customer buys or sells a fund. The server checks everything again. */
+export async function placeOrder(_previous: OrderState, form: FormData): Promise<OrderState> {
+  const cents = parseDollars(String(form.get("amount") ?? ""));
+  const side = form.get("side") === "sell" ? "sell" : "buy";
+  if (cents === null || cents < 100) return { ok: false, message: "Enter an amount of at least $1.00, for example 250.00." };
+  try {
+    const order = await api<{ units: string; ticker: string }>("/orders", {
+      method: "POST",
+      body: { account_id: String(form.get("account_id") ?? ""), fund_id: String(form.get("fund_id") ?? ""), side, amount_cents: cents, idempotency_key: String(form.get("idempotency_key") ?? "") },
+    });
+    revalidatePath("/invest");
+    revalidatePath("/accounts");
+    return { ok: true, message: `${side === "buy" ? "Bought" : "Sold"} ${Number(order.units).toFixed(4)} units of ${order.ticker} for ${formatCents(cents)}.` };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    return { ok: false, message: `${error instanceof ApiError ? error.message : "The order could not be placed."} Nothing was changed.` };
+  }
+}
+
 export type Turn = { role: "user" | "assistant"; content: string };
 export type AssistantResult =
-  | { ok: true; text: string; notes: string[] }
+  | { ok: true; text: string; notes: string[]; tools: string[] }
   | { ok: false; error: string };
 
 const TOOL_NAMES: Record<string, string> = {
@@ -128,6 +167,11 @@ const TOOL_NAMES: Record<string, string> = {
   freeze_card: "Froze a card",
   open_dispute: "Opened a dispute",
   request_unfreeze: "Sent an unfreeze request to an employee",
+  list_held_transfers: "Looked up the held transfers",
+  list_unfreeze_requests: "Looked up the unfreeze requests",
+  list_audit_log: "Read the audit log",
+  list_funds: "Looked up the funds",
+  get_portfolio: "Checked your investments",
 };
 
 /** One message to the assistant, with the earlier turns as plain text. */
@@ -138,6 +182,7 @@ export async function sendToAssistant(message: string, history: Turn[]): Promise
     return {
       ok: true,
       text: result.reply,
+      tools: result.actions.filter((a) => a.ok).map((a) => a.tool),
       notes: result.actions.map((a) => (a.ok ? TOOL_NAMES[a.tool] ?? a.tool : `Refused: ${TOOL_NAMES[a.tool]?.toLowerCase() ?? a.tool}`)),
     };
   } catch (error) {
@@ -150,7 +195,7 @@ export async function sendToAssistant(message: string, history: Turn[]): Promise
 export async function askPolicy(question: string): Promise<AssistantResult> {
   try {
     const result = await api<PolicyAnswer>("/chat", { method: "POST", body: { question } });
-    return { ok: true, text: result.answer, notes: result.sources.map((s) => `Source: ${s.doc_title}, "${s.section}"`) };
+    return { ok: true, text: result.answer, tools: [], notes: result.sources.map((s) => `Source: ${s.doc_title}, "${s.section}"`) };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
     return { ok: false, error: error instanceof ApiError ? error.message : "The question could not be answered right now." };

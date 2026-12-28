@@ -18,6 +18,26 @@ A portfolio project: a small online bank where AI does real work safely.
 | 4. Assistant | Six tools, approval flow for unfreezing a card, admin audit log | Working |
 | 5. Ship | Model gateway with fallback and logging, evaluations, CI | Working. Not yet deployed (see Deployment) |
 
+## What you can do in the demo
+
+Three logins show three sides of the bank. Each has the **Ask Puffin** chat, with different abilities.
+
+| Log in as | You can | The assistant can |
+|---|---|---|
+| Customer (Ava) | See accounts, search and filter the statement, send money, freeze a card, ask to unfreeze it, buy and sell made-up funds | Check balances, list transactions, answer policy questions, freeze a card, open a dispute, file an unfreeze request, list funds and show holdings. It cannot send money, place orders or give investment advice. |
+| Employee (Dana) | Review held transfers with the reasons and the customer's history, approve or reject them, decide unfreeze requests | Read the two queues and the policies. It decides nothing. |
+| Admin (Renee) | See what is waiting, the red flags for 30 days, model failures, and the filterable audit log | Read the audit log and the policies. It changes nothing. |
+
+Checks the bank runs:
+
+- **On a transfer:** account-number format, ownership, frozen sender or receiver, balance, the $10,000.00 daily limit (held transfers count), then a fraud score from five signals: share of balance, size, three or more transfers in an hour, a new payee on a large amount, and distance from the customer's usual amount. A score of 0.50 or more holds the transfer for an employee.
+- **On login:** five wrong passwords in 15 minutes lock that login. Each failure is logged.
+- **On a card:** freezing is instant. Unfreezing is a request an employee approves.
+- **On an investment order:** ownership, a frozen account, balance or holding, a $5,000.00 cap, and a request key so a repeat buys once.
+- **On the assistant:** a tool list per role, a six-step limit, and a check that blocks replies containing amounts or account numbers it never looked up.
+
+The demo database holds three months of synthetic history: about 1,100 transfers, plus held, approved and rejected transfers, frozen cards, disputes, failed logins and refused assistant actions. `python scripts/seed.py --reset` rebuilds it.
+
 ## How it fits together
 
 ```mermaid

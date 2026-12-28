@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PageHead } from "@/components/PageHead";
 import { StatusLabel } from "@/components/StatusLabel";
 import { requireUser } from "@/lib/session";
 
@@ -23,10 +24,9 @@ export default async function StaffPage() {
   const rows = WORK[user.role];
   return (
     <>
-      <h1>{user.role === "admin" ? "Admin" : "Employee"} home</h1>
-      <p style={{ margin: "var(--space-3) 0 var(--space-4)" }}>
+      <PageHead title={`${user.role === "admin" ? "Admin" : "Employee"} home`}>
         You are logged in as {user.full_name}. These are the pages for your role.
-      </p>
+      </PageHead>
       <div className="tablewrap">
         <table className="table">
           <thead><tr><th scope="col">Page</th><th scope="col">What it shows</th><th scope="col">In this demo</th></tr></thead>

@@ -4,7 +4,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "/Users/jasleenminhas/Desktop/Jasleen/PuffinBank/backend/.venv/bin/python",
-      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "/Users/jasleenminhas/Desktop/Jasleen/PuffinBank/backend", "--port", "8000"],
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "/Users/jasleenminhas/Desktop/Jasleen/PuffinBank/backend", "--port", "8000", "--reload", "--reload-dir", "/Users/jasleenminhas/Desktop/Jasleen/PuffinBank/backend/app"],
       "port": 8000
     },
     {

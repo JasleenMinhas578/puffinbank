@@ -1,3 +1,4 @@
+import pytest
 """Login and permissions, through the HTTP API."""
 from tests.conftest import PASSWORD
 
@@ -76,3 +77,16 @@ def test_transfer_through_the_api(client, bank):
 
     history = client.get(f"/accounts/{a['id']}/transactions", headers=bank.headers(alice)).json()
     assert [(t["direction"], t["amount_cents"]) for t in history["transactions"]] == [("out", 5_000)]
+
+
+def test_five_wrong_passwords_lock_the_login(conn, bank):
+    from app.errors import NotAuthenticated
+    from app.services import auth
+    user = bank.user()
+    email = conn.execute("SELECT email FROM users WHERE id = %s", (user.id,)).fetchone()["email"]
+    for _ in range(5):
+        with pytest.raises(NotAuthenticated, match="do not match"):
+            auth.login(conn, email, "wrong-password")
+    with pytest.raises(NotAuthenticated, match="locked for 15 minutes"):
+        auth.login(conn, email, "wrong-password")
+    assert conn.execute("SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed'").fetchone()["n"] == 5

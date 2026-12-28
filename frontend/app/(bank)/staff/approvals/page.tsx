@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { PageHead } from "@/components/PageHead";
+
 import { api } from "@/lib/api";
 import { decideApproval } from "@/lib/actions";
 import { formatDateTime } from "@/lib/money";
@@ -17,10 +19,9 @@ export default async function ApprovalsPage() {
   const approvals = await api<Approval[]>("/approvals?status=pending");
   return (
     <>
-      <h1>Approvals</h1>
-      <p style={{ margin: "var(--space-3) 0 var(--space-4)" }}>
+      <PageHead title="Approvals">
         Risky actions requested for a customer wait here. Nothing changes until you decide. Approving does exactly what the request says.
-      </p>
+      </PageHead>
       <div className="tablewrap">
         {approvals.length === 0 ? (
           <p className="empty"><strong>No requests are waiting.</strong>A request appears here when a customer asks the assistant to unfreeze a card.</p>

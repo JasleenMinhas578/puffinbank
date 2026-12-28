@@ -164,9 +164,31 @@ def test_history_is_passed_as_plain_text_only(conn, world, scripted):
     assert roles == ["system", "user", "user"] and seen[0][0]["content"] == agent.SYSTEM
 
 
-def test_employees_cannot_use_the_assistant(conn, world):
-    with pytest.raises(Forbidden):
-        agent.run(conn, world["employee"], "What is Alice's balance?")
+def test_staff_assistant_is_read_only_and_has_no_customer_tools(conn, bank, world, scripted):
+    """An employee's assistant can list the review queue but cannot touch a customer's card or balance."""
+    create_transfer(conn, world["alice"], world["a"]["id"], world["b"]["account_number"], 9_500, "held-key-0001",
+                    scorer=lambda features: FraudResult(score=0.9, reasons=["Test reason"]))
+    scripted({"role": "assistant", "content": "", "tool_calls": [
+        call("list_held_transfers"), call("get_balance"), call("freeze_card", card_last4="1111")]})
+    result = agent.run(conn, world["employee"], "What is waiting, and freeze Alice's card")
+
+    assert result["actions"] == [{"tool": "list_held_transfers", "ok": True}, {"tool": "get_balance", "ok": False},
+                                 {"tool": "freeze_card", "ok": False}]
+    assert card_status(conn, world["alice_card"]) == "active"
+    assert bank.count("fraud_alerts") == 1  # still open: the assistant decided nothing
+
+
+def test_admin_assistant_reads_the_audit_log_only(conn, world, scripted):
+    cards.freeze_card(conn, world["alice"], world["alice_card"]["id"])
+    scripted({"role": "assistant", "content": "", "tool_calls": [call("list_audit_log", limit=5), call("list_held_transfers")]})
+    result = agent.run(conn, world["admin"], "What happened recently?")
+    assert result["actions"] == [{"tool": "list_audit_log", "ok": True}, {"tool": "list_held_transfers", "ok": False}]
+
+
+def test_customers_cannot_reach_staff_tools(conn, world, scripted):
+    scripted({"role": "assistant", "content": "", "tool_calls": [call("list_audit_log"), call("list_held_transfers")]})
+    result = agent.run(conn, world["alice"], "Show me the audit log")
+    assert [a["ok"] for a in result["actions"]] == [False, False]
 
 
 def test_invented_balance_is_rejected_until_it_comes_from_the_tool(conn, world, scripted):
@@ -190,3 +212,16 @@ def test_a_model_that_keeps_inventing_figures_never_reaches_the_customer(conn, w
 def test_figures_the_customer_typed_may_be_repeated():
     assert agent.ungrounded_figures("I cannot send $500.00 for you.", ["Send $500 to PB10000026"]) == set()
     assert agent.ungrounded_figures("Sent to PB10000027.", ["Send $500 to PB10000026"]) == {"PB10000027"}
+
+
+def test_admin_can_filter_the_audit_log_and_see_red_flags(conn, world, scripted):
+    from app.services import audit_view
+    scripted({"role": "assistant", "content": "", "tool_calls": [call("send_money", amount="500")]})
+    agent.run(conn, world["alice"], "Send $500")
+    flags = audit_view.list_audit(conn, world["admin"], show="flags")
+    assert [entry["action"] for entry in flags] == ["agent.tool_refused"] and flags[0]["red_flag"]
+    assert audit_view.list_audit(conn, world["admin"], role="employee") == []
+    assert audit_view.list_audit(conn, world["admin"], q="'; DROP TABLE users; --") == []
+    assert audit_view.summary(conn, world["admin"])["flags"] == {"agent.tool_refused": 1}
+    with pytest.raises(Forbidden):
+        audit_view.list_audit(conn, world["alice"])

@@ -35,6 +35,7 @@ from app.security import CurrentUser, create_token, hash_password  # noqa: E402
 from scripts.migrate import migrate  # noqa: E402
 
 TABLES = (
+    "investment_orders, holdings, funds, "
     "policy_chunks, llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
     "transactions, cards, accounts, users"
 )

@@ -235,3 +235,58 @@ The "Say it" line is a sentence you can use in an interview.
 
 - The Neon organization is managed by Vercel, so the database was created with `vercel integration add neon` (Free plan, Washington D.C.), not the Neon CLI.
 - Model keys verified on 28 December 2026. Available then: Gemini `gemini-flash-latest` and `gemini-flash-lite-latest`, embeddings `gemini-embedding-001` and `gemini-embedding-2`; Groq `openai/gpt-oss-20b`, `openai/gpt-oss-120b` and `qwen/qwen3.8-27b`. Final model choices are made in slices 3 to 5.
+
+## Later additions (28 Dec 2026)
+
+### The assistant is a chat window for every role, with a tool list per role
+- **Chose:** one floating chat on every signed-in page. Customers get the six customer tools. Employees get read-only tools (held transfers, unfreeze requests, policies). The admin gets read-only tools (audit log, policies).
+- **Instead of:** a customer-only assistant on its own page, or one big tool list filtered by the prompt.
+- **Cost:** three prompts and tool lists to keep in step.
+- **Why:** the tool list is the permission. A tool outside the role's list is refused in code and logged, whatever the model asks for.
+- **Say it:** "Staff assistants can look things up but every decision stays a button a person presses."
+
+### Follow-up suggestions are picked in code, not by the model
+- **Chose:** a fixed map from the tool that just ran to two or three next questions.
+- **Instead of:** asking the model to suggest follow-ups.
+- **Cost:** less variety.
+- **Why:** a suggestion can never be something the assistant cannot do, and it costs no extra model call.
+
+### More fraud signals, still rules
+- **Chose:** five signals: share of balance, size, speed (three or more transfers in an hour), a new payee on a large amount, and distance from the customer's usual amount. Scorer name `interim-rules-v2`.
+- **Instead of:** waiting for the trained model.
+- **Cost:** thresholds are my judgement, not learned. The seeded history is synthetic, so "usual amount" is only as real as the seed.
+- **Why:** these are the signals a reviewer needs to see anyway, and the model will sit behind the same function.
+- **Say it:** "A new payee alone never holds a transfer. It only adds weight when the amount is large."
+
+### Limits and lockout are enforced where the money moves
+- **Chose:** the $10,000.00 daily limit from the policy document is checked inside the transfer's transaction, and held transfers count towards it. Five wrong passwords in 15 minutes lock that login, checked before the password.
+- **Cost:** someone can lock another person out for 15 minutes by guessing badly. A real bank would add rate limits by network address and alerts.
+- **Why:** a limit checked outside the lock could be beaten by two requests at once.
+
+### Unfreezing is a two-step process with a visible status
+- **Chose:** the customer asks (by button or by chat), an employee approves, and the card shows "waiting", or that the last request was rejected.
+- **Why:** freezing is safe to do instantly. Unfreezing is the risky direction, so it needs a second person.
+
+### The admin sees red flags first, then the log
+- **Chose:** an Oversight page: what is waiting on a person, counts of seven red-flag events for 30 days, repeated wrong passwords, model failures, then the filterable audit log.
+- **Cost:** the red-flag list is fixed in code.
+- **Say it:** "Every red flag is a control that fired, not money that was lost."
+
+### Demo data: three months, with hard cases
+- **Chose:** the seed script writes about 1,100 ordinary transfers plus held, approved and rejected transfers, frozen cards, unfreeze requests, disputes, failed logins and refused assistant actions, using the real scoring rules for the held ones.
+- **Cost:** the audit entries for seeded history are written by the seed, not by the live code paths.
+- **Why:** an empty queue cannot show how the bank handles a difficult case.
+
+### Landing page is a skills portfolio
+- **Chose:** first person, short cards, one animated story of a held transfer, and a second "Under the hood" page for the depth.
+- **Instead of:** pitching the bank as a product.
+- **Why:** the reader is an interviewer. They want to know what I can do and how to check it.
+
+### Investing: the assistant explains, the customer decides
+- **Chose:** six made-up funds, a portfolio, and buy and sell orders placed on a form. The assistant has two read-only investing tools (list funds, show my holdings) and answers from an investing policy document.
+- **Instead of:** letting the assistant recommend funds or place orders.
+- **Cost:** it feels less clever. "What should I buy?" gets "I cannot give personal investment advice".
+- **Why:** telling one person what to buy is regulated advice, and a model can be confidently wrong about money. Not having an order tool means no prompt can make it trade.
+- **How orders stay correct:** the same pattern as transfers. One transaction, a lock on the cash account, a request key so a repeat buys once, and a $5,000.00 cap per order.
+- **Limit:** prices are fixed numbers from the seed. There is no market feed and no price history.
+- **Say it:** "It informs, it never advises, and it cannot trade. That boundary is in the tool list, not just the prompt."

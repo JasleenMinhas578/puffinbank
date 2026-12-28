@@ -26,15 +26,23 @@ def list_alerts(conn: psycopg.Connection, user: CurrentUser, status: str = "open
                sender.balance_cents AS from_balance_cents,
                owner.full_name AS from_customer_name,
                receiver.account_number AS to_account_number,
-               reviewer.full_name AS reviewed_by_name
+               reviewer.full_name AS reviewed_by_name,
+               t.description, payee.full_name AS to_customer_name,
+               -- Context for the reviewer: what this customer normally sends, and whether they know the payee.
+               (SELECT coalesce(avg(h.amount_cents), 0)::bigint FROM transactions h
+                 WHERE h.from_account_id = t.from_account_id AND h.status = 'completed' AND h.id <> t.id) AS typical_amount_cents,
+               (SELECT count(*) FROM transactions h
+                 WHERE h.from_account_id = t.from_account_id AND h.to_account_id = t.to_account_id
+                   AND h.status = 'completed' AND h.id <> t.id) AS sent_to_payee_before
         FROM fraud_alerts fa
         JOIN transactions t ON t.id = fa.transaction_id
         JOIN accounts sender ON sender.id = t.from_account_id
         JOIN users owner ON owner.id = sender.user_id
         JOIN accounts receiver ON receiver.id = t.to_account_id
+        JOIN users payee ON payee.id = receiver.user_id
         LEFT JOIN users reviewer ON reviewer.id = fa.reviewed_by
         WHERE fa.status = %s
-        ORDER BY fa.created_at
+        ORDER BY CASE WHEN fa.status = 'open' THEN fa.created_at END, fa.reviewed_at DESC
         LIMIT 100
         """,
         (status,),

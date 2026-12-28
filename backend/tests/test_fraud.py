@@ -91,3 +91,21 @@ def test_review_through_the_api(client, bank, held):
     assert decided.status_code == 200 and decided.json()["status"] == "rejected"
     again = client.post(f"/fraud/alerts/{alert['id']}/decision", json={"decision": "reject"}, headers=bank.headers(employee))
     assert again.status_code == 409
+
+
+def test_many_transfers_in_an_hour_raise_the_score():
+    calm = score_transfer(TransferFeatures(amount_cents=40_000, sender_balance_cents=500_000, receiver_balance_cents=80_000))
+    busy = score_transfer(TransferFeatures(amount_cents=40_000, sender_balance_cents=500_000, receiver_balance_cents=80_000, transfers_last_hour=4))
+    assert busy.score > calm.score and any("last hour" in reason for reason in busy.reasons)
+
+
+def test_an_amount_far_above_the_customers_usual_is_flagged():
+    result = score_transfer(TransferFeatures(amount_cents=240_000, sender_balance_cents=900_000, receiver_balance_cents=80_000,
+                                             typical_amount_cents=4_000, new_payee=True))
+    assert result.score >= HOLD_THRESHOLD
+    assert any("usual" in reason for reason in result.reasons) and "First transfer to this account" in result.reasons
+
+
+def test_a_small_payment_to_a_new_payee_is_not_held():
+    result = score_transfer(TransferFeatures(amount_cents=2_000, sender_balance_cents=500_000, receiver_balance_cents=80_000, new_payee=True))
+    assert result.score < HOLD_THRESHOLD and result.reasons == []

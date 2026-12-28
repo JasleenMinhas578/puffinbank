@@ -21,7 +21,11 @@ def list_accounts(conn: psycopg.Connection, user: CurrentUser) -> list[dict]:
         """
         SELECT a.id, a.account_number, a.account_type, a.balance_cents, a.status, a.created_at,
                COALESCE(
-                   (SELECT json_agg(json_build_object('id', c.id, 'last4', c.last4, 'status', c.status)
+                   (SELECT json_agg(json_build_object('id', c.id, 'last4', c.last4, 'status', c.status,
+                                -- Where the newest unfreeze request for this card stands, if there is one.
+                                'unfreeze_request', (SELECT p.status FROM pending_approvals p
+                                                     WHERE p.action = 'card.unfreeze' AND p.payload->>'card_id' = c.id::text
+                                                     ORDER BY p.created_at DESC LIMIT 1))
                                     ORDER BY c.created_at)
                     FROM cards c WHERE c.account_id = a.id),
                    '[]'::json
@@ -60,13 +64,18 @@ def list_transactions(
     limit = max(1, min(limit, 200))
     rows = conn.execute(
         """
-        SELECT t.id, t.amount_cents, t.status, t.created_at,
+        SELECT t.id, t.amount_cents, t.status, t.created_at, t.description,
+               -- The other person's name, as a bank statement shows it.
+               CASE WHEN t.from_account_id = %(id)s THEN receiver_owner.full_name
+                    ELSE sender_owner.full_name END AS counterparty_name,
                CASE WHEN t.from_account_id = %(id)s THEN 'out' ELSE 'in' END AS direction,
                CASE WHEN t.from_account_id = %(id)s THEN receiver.account_number
                     ELSE sender.account_number END AS counterparty_account_number
         FROM transactions t
         JOIN accounts sender ON sender.id = t.from_account_id
         JOIN accounts receiver ON receiver.id = t.to_account_id
+        JOIN users sender_owner ON sender_owner.id = sender.user_id
+        JOIN users receiver_owner ON receiver_owner.id = receiver.user_id
         WHERE t.from_account_id = %(id)s
            -- Money in is shown only once it has actually arrived.
            OR (t.to_account_id = %(id)s AND t.status = 'completed')

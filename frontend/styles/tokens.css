@@ -7,6 +7,18 @@
 :root {
   /* Color: the plumage. */
   --color-black: #111315;         /* the back: top bar, hero, table heads */
+  /* Color: the puffin drawing. Natural tones, used only inside the illustration. */
+  --color-plumage: #2b3138;       /* back, a step lighter than the hero so it reads on black */
+  --color-plumage-sheen: #3d464f;
+  --color-plumage-wing: #1c2025;
+  --color-puffin-face: #eef0ec;
+  --color-puffin-cheek: #c9cfcf;
+  --color-puffin-shade: #d7dde2;
+  --color-puffin-beak-red: #e8482a;
+  --color-puffin-beak-groove: #b4321c;
+  --color-puffin-beak-base: #5f7689;
+  --color-puffin-foot: #f0752e;
+  --color-puffin-web: #c9571c;
   --color-on-black: #ffffff;
   --color-on-black-muted: #c5cbd1;
   --color-ground: #f3f5f6;        /* page background: white with a breath of sea grey */

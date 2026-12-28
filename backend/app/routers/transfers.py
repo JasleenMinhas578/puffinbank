@@ -17,4 +17,5 @@ def create_transfer(body: TransferRequest, user=Depends(get_current_user), conn=
         to_account_number=body.to_account_number,
         amount_cents=body.amount_cents,
         idempotency_key=body.idempotency_key,
+        description=body.description,
     )

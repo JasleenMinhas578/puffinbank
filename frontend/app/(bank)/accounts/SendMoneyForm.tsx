@@ -35,7 +35,7 @@ export function SendMoneyForm({ accounts, defaultFrom, requestKey }: { accounts:
   const Icon = state.outcome ? ICONS[state.outcome] : null;
 
   return (
-    <form action={action} className="panel" noValidate>
+    <form action={action} className="panel" id="send" noValidate>
       <h2>Send money</h2>
       {/* The same key is sent if this form is submitted twice, so the bank pays once. */}
       <input type="hidden" name="idempotency_key" value={requestKey} />
@@ -79,9 +79,16 @@ export function SendMoneyForm({ accounts, defaultFrom, requestKey }: { accounts:
             : <p className="hint" id="amount-note">{valid ? `Balance after this transfer: ${formatCents(sender.balance_cents - cents)}` : `Available: ${formatCents(sender.balance_cents)}`}</p>}
       </div>
 
+      <div className="field">
+        <label htmlFor="description">What it is for <span className="muted">(optional)</span></label>
+        <input id="description" name="description" className="input" maxLength={80} autoComplete="off" placeholder="Rent, dinner, a gift" />
+        <p className="hint">The person you pay sees this too.</p>
+      </div>
+
       <button type="submit" className="button button--primary button--full" disabled={pending}>
         {pending ? "Sending…" : valid ? `Send ${formatCents(cents)}` : "Send money"}
       </button>
+      <p className="hint">Up to $10,000.00 a day per account. Large or unusual transfers are held for a quick review before any money moves.</p>
 
       {state.message && Icon && (
         <p className={`message message--${state.outcome}`} role={state.outcome === "error" ? "alert" : "status"}>

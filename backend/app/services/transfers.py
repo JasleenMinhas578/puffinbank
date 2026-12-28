@@ -10,6 +10,7 @@ The steps follow PLAN.md "Transfer logic". Two ideas do most of the work:
   each holding one lock and waiting forever for the other (a deadlock).
 """
 from collections.abc import Callable
+import re
 from uuid import UUID
 
 import psycopg
@@ -49,6 +50,10 @@ def _replay(original: dict, from_account_id: UUID, to_account_number: str, amoun
     return {**original, "replayed": True}
 
 
+ACCOUNT_NUMBER = re.compile(r"PB[A-Z0-9]{8}")
+DAILY_LIMIT_CENTS = 1_000_000  # $10,000.00, as the transfer-limits policy says
+
+
 def create_transfer(
     conn: psycopg.Connection,
     user: CurrentUser,
@@ -58,13 +63,17 @@ def create_transfer(
     idempotency_key: str,
     scorer: Scorer = score_transfer,
     via_agent: bool = False,
+    description: str = "",
 ) -> dict:
+    description = " ".join(description.split())[:80]
     # 1. Validate. Role check, then ownership check inside the query.
     if user.role != "customer":
         raise Forbidden("Only customers can send money.")
     if amount_cents <= 0:
         raise InvalidRequest("The amount must be more than $0.00.")
-    to_account_number = to_account_number.strip()
+    to_account_number = to_account_number.strip().upper()
+    if not ACCOUNT_NUMBER.fullmatch(to_account_number):
+        raise InvalidRequest("That is not a PuffinBank account number. They are PB followed by 8 characters, for example PB10000233.")
 
     sender = conn.execute(
         "SELECT id, account_number FROM accounts WHERE id = %s AND user_id = %s",
@@ -104,6 +113,25 @@ def create_transfer(
 
             if sender_row["status"] != "active":
                 raise InvalidRequest("This account is frozen and cannot send money.")
+            if receiver_row["status"] != "active":
+                raise InvalidRequest("That account cannot receive money right now.")
+
+            # The daily limit from the transfer-limits policy, counted per account since 00:00 UTC.
+            # Held transfers count too, or holding would be a way around the limit.
+            history = conn.execute(
+                """
+                SELECT coalesce(sum(amount_cents) FILTER (WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                                                          AND status IN ('completed', 'held')), 0) AS sent_today,
+                       count(*) FILTER (WHERE created_at > now() - interval '1 hour' AND status <> 'rejected') AS last_hour,
+                       coalesce(avg(amount_cents) FILTER (WHERE status = 'completed'), 0)::bigint AS typical,
+                       count(*) FILTER (WHERE to_account_id = %s AND status = 'completed') AS to_this_payee
+                FROM transactions WHERE from_account_id = %s
+                """,
+                (receiver["id"], sender["id"]),
+            ).fetchone()
+            if history["sent_today"] + amount_cents > DAILY_LIMIT_CENTS:
+                left = max(DAILY_LIMIT_CENTS - history["sent_today"], 0)
+                raise InvalidRequest(f"This is over the daily limit of $10,000.00 for this account. You can still send ${left / 100:,.2f} today.")
 
             # 4. Balance check, made while holding the lock so it cannot go stale.
             if sender_row["balance_cents"] < amount_cents:
@@ -115,6 +143,9 @@ def create_transfer(
                     amount_cents=amount_cents,
                     sender_balance_cents=sender_row["balance_cents"],
                     receiver_balance_cents=receiver_row["balance_cents"],
+                    new_payee=history["to_this_payee"] == 0,
+                    transfers_last_hour=history["last_hour"],
+                    typical_amount_cents=history["typical"],
                 )
             )
             held = result.score >= HOLD_THRESHOLD
@@ -123,11 +154,11 @@ def create_transfer(
             txn = conn.execute(
                 """
                 INSERT INTO transactions
-                    (from_account_id, to_account_id, amount_cents, status, fraud_score, idempotency_key)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                    (from_account_id, to_account_id, amount_cents, status, fraud_score, idempotency_key, description)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, status, amount_cents, from_account_id, created_at
                 """,
-                (sender["id"], receiver["id"], amount_cents, status, result.score, idempotency_key),
+                (sender["id"], receiver["id"], amount_cents, status, result.score, idempotency_key, description),
             ).fetchone()
 
             if held:
