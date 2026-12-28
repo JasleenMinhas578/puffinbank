@@ -530,3 +530,6 @@ p { max-width: 70ch; }
 .choice label:has(input:checked) { background: var(--color-black); color: var(--color-on-black); }
 .choice input { accent-color: var(--color-accent); }
 @media (max-width: 60rem) { .cards--two { grid-template-columns: minmax(0, 1fr); } }
+.modelbutton { display: inline-flex; flex-direction: column; gap: var(--space-1); }
+.table .meter { display: block; max-width: 10rem; }
+.tiles dd { overflow-wrap: anywhere; }

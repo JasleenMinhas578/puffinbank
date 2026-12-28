@@ -1,0 +1,32 @@
+"""Fixes that came out of the security review."""
+import pytest
+
+from app.errors import NotAuthenticated, TooManyRequests
+from app.services import auth, llm
+from app.services.agent import ungrounded_figures
+
+
+def test_model_calls_are_budgeted_per_user(conn, bank):
+    user, other = bank.user(), bank.user()
+    with conn.cursor() as cur:
+        cur.executemany("INSERT INTO llm_calls (user_id, provider, model, latency_ms) VALUES (%s, 'test', 'test', 1)",
+                        [(user.id,)] * llm.CALLS_PER_MINUTE)
+    with pytest.raises(TooManyRequests):
+        llm.check_budget(conn, user.id)
+    llm.check_budget(conn, other.id)  # one user's burst does not block another
+
+
+def test_failed_logins_for_made_up_emails_cannot_flood_the_audit_log(conn, monkeypatch):
+    monkeypatch.setattr(auth, "MAX_UNKNOWN_FAILURES", 3)
+    for n in range(6):
+        with pytest.raises(NotAuthenticated):
+            auth.login(conn, f"nobody{n}@example.com", "guess")
+    assert conn.execute("SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed'").fetchone()["n"] == 3
+
+
+def test_invented_figures_are_caught_however_they_are_written():
+    sources = ["Balance: $1,234.56 in PB90000001"]
+    assert not ungrounded_figures("You have $1234.56 in PB90000001.", sources)
+    assert ungrounded_figures("You have 9,999 dollars.", sources)
+    assert ungrounded_figures("You have USD 500.", sources)
+    assert ungrounded_figures("It went to PB1A2B3C4D.", sources)

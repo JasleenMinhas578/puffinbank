@@ -13,7 +13,7 @@ import httpx
 import psycopg
 
 from app.config import get_settings
-from app.errors import AppError
+from app.errors import AppError, TooManyRequests
 
 TIMEOUT_SECONDS = 15
 
@@ -63,6 +63,20 @@ def _portable(messages: list[dict]) -> list[dict]:
             item["tool_call_id"] = message["tool_call_id"]
         clean.append(item)
     return clean
+
+
+# Free model quotas are small and shared by every visitor, so each user gets a budget.
+# Counted from the llm_calls log, which already records every call.
+CALLS_PER_MINUTE, CALLS_PER_HOUR = 20, 150
+
+
+def check_budget(conn, user_id) -> None:
+    used = conn.execute(
+        "SELECT count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute, count(*) AS hour "
+        "FROM llm_calls WHERE user_id = %s AND created_at > now() - interval '1 hour'", (user_id,),
+    ).fetchone()
+    if used["minute"] >= CALLS_PER_MINUTE or used["hour"] >= CALLS_PER_HOUR:
+        raise TooManyRequests("You have asked a lot in a short time. Wait a minute and try again.")
 
 
 def chat(

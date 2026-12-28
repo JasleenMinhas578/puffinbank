@@ -24,6 +24,9 @@ const ACTIONS: Record<string, string> = {
   "approval.rejected": "Rejected an unfreeze request",
   "dispute.opened": "Opened a dispute",
   "login.failed": "Wrong password at login",
+  "model.trained": "Trained a fraud model",
+  "model.activated": "Switched live scoring to a model",
+  "model.rules_restored": "Switched live scoring back to the rules",
   "investment.bought": "Bought a fund",
   "investment.sold": "Sold a fund",
   "agent.list_funds": "Assistant read the funds",
@@ -68,7 +71,11 @@ function describe(entry: AuditEntry): string {
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ show?: string; role?: string; days?: string; q?: string; page?: string }> }) {
   const user = await requireUser();
   if (user.role !== "admin") redirect(user.role === "customer" ? "/accounts" : "/staff");
-  const { show: requested, role = "", days = "", q = "", page: requestedPage } = await searchParams;
+  const params = await searchParams;
+  const { show: requested, q = "", page: requestedPage } = params;
+  // Only known values reach the API. Anything else in the address bar is ignored.
+  const role = ["customer", "employee", "admin", "unknown"].includes(params.role ?? "") ? params.role! : "";
+  const days = /^\d{1,3}$/.test(params.days ?? "") ? params.days! : "";
   const extra = new URLSearchParams({ ...(role ? { role } : {}), ...(days ? { days } : {}), ...(q ? { q } : {}) });
   const show = FILTERS.some((filter) => filter.show === requested) ? requested! : "all";
   const [summary, entries] = await Promise.all([

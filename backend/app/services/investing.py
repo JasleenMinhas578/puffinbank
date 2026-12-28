@@ -6,12 +6,13 @@ the cash account, and a request key that makes a repeated order harmless.
 
 The assistant can read funds and a portfolio. It has no tool that places an order.
 """
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN, ROUND_UP, Decimal
 from uuid import UUID
 
 import psycopg
+from psycopg.errors import UniqueViolation
 
-from app.errors import Forbidden, InsufficientFunds, InvalidRequest, NotFound
+from app.errors import Conflict, Forbidden, InsufficientFunds, InvalidRequest, NotFound
 from app.security import CurrentUser
 from app.services.audit import write_audit
 
@@ -66,19 +67,31 @@ def place_order(
 
     # A repeated request key returns the first order and changes nothing.
     earlier = conn.execute(
-        "SELECT id, side, amount_cents, units, price_cents FROM investment_orders WHERE idempotency_key = %s AND user_id = %s",
+        "SELECT id, side, amount_cents, units, price_cents, fund_id, account_id FROM investment_orders WHERE idempotency_key = %s AND user_id = %s",
         (idempotency_key, user.id),
     ).fetchone()
     if earlier:
-        return {**earlier, "replayed": True}
+        if (earlier["side"], earlier["amount_cents"], earlier["fund_id"], earlier["account_id"]) != (side, amount_cents, fund_id, account_id):
+            raise Conflict("This request key was already used for a different order.")
+        return {k: earlier[k] for k in ("id", "side", "amount_cents", "units", "price_cents")} | {"replayed": True}
 
     fund = conn.execute("SELECT id, ticker, name, price_cents FROM funds WHERE id = %s", (fund_id,)).fetchone()
     if fund is None:
         raise NotFound("Fund not found.")
-    units = (Decimal(amount_cents) / Decimal(fund["price_cents"])).quantize(UNIT, rounding=ROUND_DOWN)
+    # Rounding always favours the bank, never the customer: a buy gets slightly fewer units,
+    # a sell gives up slightly more. Otherwise buy-then-sell could create a cent from nothing.
+    units = (Decimal(amount_cents) / Decimal(fund["price_cents"])).quantize(UNIT, rounding=ROUND_DOWN if side == "buy" else ROUND_UP)
     if units <= 0:
         raise InvalidRequest("That amount is too small to buy any of this fund.")
 
+    try:
+        return _settle(conn, user, account_id, fund, side, amount_cents, units, idempotency_key)
+    except UniqueViolation:
+        # Two copies of the same request arrived together. The first one won; nothing else changed.
+        raise Conflict("This order is already being placed. Check your orders before trying again.")
+
+
+def _settle(conn, user, account_id, fund, side, amount_cents, units, idempotency_key) -> dict:
     with conn.transaction():
         # Ownership is part of the query: someone else's account is simply not found.
         account = conn.execute(

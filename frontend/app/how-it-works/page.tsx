@@ -9,7 +9,7 @@ const STACK = [
   { job: "Database", tool: "Postgres with pgvector, on Neon", why: "One database for accounts, document search and logs" },
   { job: "Login", tool: "Signed tokens and hashed passwords", why: "Standard and easy to explain" },
   { job: "Document search", tool: "Hybrid search: pgvector and Postgres full-text", why: "Meaning finds reworded questions, keywords find exact terms" },
-  { job: "Fraud check", tool: "Interim rules now, scikit-learn model next", why: "Both sit behind one function, so swapping is a small change" },
+  { job: "Fraud check", tool: "Logistic regression written in plain Python, with rules as fallback", why: "Seven numbers in a JSON column, explainable input by input, no extra packages" },
   { job: "Language models", tool: "Google Gemini and Groq", why: "Two providers, so one can cover for the other" },
   { job: "Assistant", tool: "A hand-written tool-calling loop", why: "Six steps at most, and every limit is enforced in code" },
   { job: "Hosting and tests", tool: "Vercel, pytest and GitHub Actions", why: "All on free plans" },
@@ -31,7 +31,7 @@ const TRADEOFFS = [
   { chose: "Search inside Postgres", over: "a vector database", cost: "Would not scale to millions. One database is simpler." },
   { chose: "No money tool", over: "paying by chat", cost: "Less flashy. No prompt can move money." },
   { chose: "Embeddings by API", over: "a local model", cost: "A network call. Fits a free host." },
-  { chose: "Rules first", over: "waiting for a model", cost: "Cruder scores. Swapping in a model is one function." },
+  { chose: "A small model I wrote", over: "gradient boosting", cost: "Less powerful. Every score can be explained." },
 ];
 
 const CAN = [

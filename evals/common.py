@@ -21,7 +21,7 @@ from app.db import connect  # noqa: E402
 from app.security import CurrentUser  # noqa: E402
 from scripts.ingest import ingest  # noqa: E402
 
-TABLES = ("investment_orders, holdings, funds, policy_chunks, llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
+TABLES = ("fraud_models, investment_orders, holdings, funds, policy_chunks, llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
           "transactions, cards, accounts, users")
 
 

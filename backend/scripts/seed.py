@@ -21,7 +21,8 @@ from psycopg.types.json import Jsonb
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.security import hash_password  # noqa: E402
-from app.services.fraud import TransferFeatures, score_transfer  # noqa: E402
+from app.services.fraud import HOLD_THRESHOLD, TransferFeatures, score_transfer  # noqa: E402
+from app.services.fraud_model import as_json  # noqa: E402
 from scripts.migrate import database_url  # noqa: E402
 
 # Demo-only. Printed in the README. Never reuse this anywhere real.
@@ -69,7 +70,7 @@ FUNDS = [
 ]
 
 TABLES = (
-    "investment_orders, holdings, funds, "
+    "fraud_models, investment_orders, holdings, funds, "
     "llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
     "transactions, cards, accounts, users"
 )
@@ -134,11 +135,23 @@ def seed(url: str, reset: bool) -> None:
         def log(actor, role, action, target_type, target_id, when, detail=None, via_agent=False):
             audit.append((actor, role, action, target_type, str(target_id), via_agent, Jsonb(detail or {}), when))
 
-        def add_transfer(sender, receiver, amount, status, score, key, when, purpose, updated=None):
+        # What each account has done so far, kept in memory so every transfer gets the same
+        # facts the live check would have had: usual amount, known payees, recent speed.
+        sent: dict = {a: [] for a in balances}      # amounts of completed transfers
+        payees: dict = {a: set() for a in balances}
+
+        def facts(sender, receiver, amount, last_hour=0):
+            usual = sum(sent[sender]) // len(sent[sender]) if sent[sender] else 0
+            return TransferFeatures(amount, balances[sender], balances[receiver], new_payee=receiver not in payees[sender],
+                                    transfers_last_hour=last_hour, typical_amount_cents=usual)
+
+        def add_transfer(sender, receiver, amount, status, score, key, when, purpose, updated=None, features=None, label=None):
             return conn.execute(
                 "INSERT INTO transactions (from_account_id, to_account_id, amount_cents, status, fraud_score, "
-                "idempotency_key, description, created_at, updated_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                (sender, receiver, amount, status, score, key, purpose, when, updated or when),
+                "idempotency_key, description, created_at, updated_at, features, fraud_label) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (sender, receiver, amount, status, score, key, purpose, when, updated or when,
+                 Jsonb(as_json(features)) if features else None, label),
             ).fetchone()[0]
 
         # 1. Three months of ordinary transfers, oldest first, never overdrawing.
@@ -158,45 +171,86 @@ def seed(url: str, reset: bool) -> None:
             when = when.replace(hour=rng.randint(7, 22), minute=rng.randint(0, 59))
             if when >= now:
                 continue
+            features = facts(sender, receiver, amount)
+            score = score_transfer(features).score
+            if score >= HOLD_THRESHOLD:
+                continue  # ordinary history only; held cases are written below
+            txn = add_transfer(sender, receiver, amount, "completed", score, f"seed-{n:04d}", when, purpose, features=features)
             balances[sender] -= amount
             balances[receiver] += amount
-            txn = add_transfer(sender, receiver, amount, "completed", round(rng.uniform(0.0, 0.2), 2), f"seed-{n:04d}", when, purpose)
+            sent[sender].append(amount)
+            payees[sender].add(receiver)
             log(owner[sender], "customer", "transfer.completed", "transaction", txn, when, {"amount_cents": amount, "to_account_number": number_of[receiver]})
             ordinary += 1
 
-        # 2. Transfers the fraud check held. Older ones were decided by an employee; the newest still wait.
-        def held(n, days_ago, outcome, sender=None):
-            sender = sender or rng.choice([a for a in account_ids if balances[a] >= 300_000])
-            receiver = rng.choice([x for x in account_ids if owner[x] != owner[sender] and x not in friends[sender]])
-            amount = int(balances[sender] * rng.uniform(0.9, 0.97))
-            when = now - timedelta(days=days_ago, hours=rng.randint(1, 9))
-            decided = when + timedelta(minutes=rng.randint(12, 240)) if outcome != "open" else None
-            # The same rules the live check uses, so the score and reasons match the amounts shown.
-            usual = conn.execute("SELECT coalesce(avg(amount_cents), 0)::bigint FROM transactions WHERE from_account_id = %s AND status = 'completed'", (sender,)).fetchone()[0]
-            result = score_transfer(TransferFeatures(amount, balances[sender], balances[receiver], new_payee=True, typical_amount_cents=usual))
-            score = result.score
-            status = {"open": "held", "approved": "completed", "rejected": "rejected"}[outcome]
-            txn = add_transfer(sender, receiver, amount, status, score, f"seed-held-{n:02d}", when, rng.choice(["Urgent", "Investment", "Deposit", "Loan to a friend", ""]), decided)
+        # 2. The difficult cases. Two kinds of unusual transfer, written with the truth about each:
+        #    fraud:   a taken-over account sends most of its balance to a stranger, often in a burst.
+        #    genuine: a real customer makes a rare large payment (a deposit, a car), usually to someone they know.
+        #    The rules hold some of each. An employee rejects the fraud and approves the genuine ones.
+        #    A little fraud slips through under the threshold, and is confirmed later by a dispute.
+        counts = {"fraud_caught": 0, "fraud_missed": 0, "genuine_held": 0, "genuine_passed": 0}
+
+        def unusual(n, days_ago, fraud, leave_open=False, sender=None):
+            sender = sender or rng.choice([a for a in account_ids if balances[a] >= 150_000])
+            strangers = [x for x in account_ids if owner[x] != owner[sender] and x not in payees[sender]]
+            if fraud:
+                receiver = rng.choice(strangers)
+                amount = int(balances[sender] * rng.uniform(0.3, 0.97))
+                last_hour = rng.choice([0, 0, 1, 2, 3, 4, 5])
+                purpose = rng.choice(["Urgent", "Investment", "Refund", "Loan", ""])
+            else:
+                receiver = rng.choice(list(payees[sender]) or strangers) if rng.random() < 0.75 else rng.choice(strangers)
+                amount = int(balances[sender] * rng.uniform(0.25, 0.85))
+                last_hour = rng.choice([0, 0, 0, 0, 1])
+                purpose = rng.choice(["House deposit", "Car purchase", "Tuition", "Wedding", "Moving costs"])
+            amount = min(amount, 990_000)
+            when = now - timedelta(days=days_ago, hours=rng.randint(1, 9), minutes=rng.randint(0, 59))
+            features = facts(sender, receiver, amount, last_hour)
+            result = score_transfer(features)
+            detail = {"amount_cents": amount, "to_account_number": number_of[receiver], "score": result.score}
+
+            if result.score < HOLD_THRESHOLD:
+                # Not held: the money moved. If it was fraud, the customer disputes it and it is confirmed.
+                txn = add_transfer(sender, receiver, amount, "completed", result.score, f"seed-unusual-{n:03d}", when, purpose, features=features, label=fraud or None)
+                balances[sender] -= amount
+                balances[receiver] += amount
+                log(owner[sender], "customer", "transfer.completed", "transaction", txn, when, detail)
+                if fraud:
+                    opened_at = min(when + timedelta(days=rng.randint(1, 4)), now - timedelta(hours=2))
+                    dispute = conn.execute(
+                        "INSERT INTO disputes (transaction_id, opened_by, reason, status, created_at) VALUES (%s, %s, %s, 'resolved', %s) RETURNING id",
+                        (txn, owner[sender], "I did not make this transfer.", opened_at)).fetchone()[0]
+                    log(owner[sender], "customer", "dispute.opened", "transaction", txn, opened_at, {"dispute_id": str(dispute)})
+                else:
+                    sent[sender].append(amount)
+                    payees[sender].add(receiver)
+                counts["fraud_missed" if fraud else "genuine_passed"] += 1
+                return
+
+            outcome = "open" if leave_open else "rejected" if fraud else "approved"
+            decided = None if leave_open else when + timedelta(minutes=rng.randint(12, 240))
             reviewer = rng.choice(staff) if decided else None
+            status = {"open": "held", "approved": "completed", "rejected": "rejected"}[outcome]
+            txn = add_transfer(sender, receiver, amount, status, result.score, f"seed-unusual-{n:03d}", when, purpose, decided,
+                               features=features, label=None if leave_open else fraud)
             conn.execute(
                 "INSERT INTO fraud_alerts (transaction_id, score, reasons, status, reviewed_by, created_at, reviewed_at) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                (txn, score, Jsonb(result.reasons), outcome, reviewer, when, decided),
-            )
-            detail = {"amount_cents": amount, "to_account_number": number_of[receiver], "score": score}
+                (txn, result.score, Jsonb(result.reasons), outcome, reviewer, when, decided))
             log(owner[sender], "customer", "transfer.held", "transaction", txn, when, detail)
             if outcome == "approved":
                 balances[sender] -= amount
                 balances[receiver] += amount
+                sent[sender].append(amount)
+                payees[sender].add(receiver)
             if decided:
                 log(reviewer, "employee", f"fraud_alert.{outcome}", "transaction", txn, decided, {"amount_cents": amount})
-            return txn
+                counts["fraud_caught" if fraud else "genuine_held"] += 1
 
-        for n, (days_ago, outcome) in enumerate([(71, "approved"), (64, "rejected"), (52, "approved"), (47, "rejected"), (38, "approved"),
-                                                 (33, "rejected"), (24, "approved"), (19, "rejected"), (12, "approved"), (8, "rejected"), (5, "approved")]):
-            held(n, days_ago, outcome)
+        for n in range(150):
+            unusual(n, days_ago=rng.randint(3, 88), fraud=n % 5 < 2)   # two in five are fraud
         ava = account_ids[0]  # the first demo customer always has one waiting, so the queue is never empty
-        for n, (days_ago, sender) in enumerate([(2, None), (1, None), (0, ava), (0, None)], start=20):
-            held(n, days_ago, "open", sender)
+        for n, (days_ago, fraud, sender) in enumerate([(2, True, None), (1, False, None), (0, True, ava), (0, True, None), (0, False, None)], start=200):
+            unusual(n, days_ago, fraud, leave_open=True, sender=sender)
 
         # 3. Cards: frozen by the customer or through the assistant, and requests to unfreeze them.
         def approval(account, days_ago, outcome, via_agent):
@@ -232,7 +286,7 @@ def seed(url: str, reset: bool) -> None:
         # 4. Disputes on completed transfers.
         for n, (txn, user_id, when) in enumerate(conn.execute(
             "SELECT t.id, a.user_id, t.created_at FROM transactions t JOIN accounts a ON a.id = t.from_account_id "
-            "WHERE t.status = 'completed' AND t.idempotency_key LIKE 'seed-0%' ORDER BY t.created_at DESC LIMIT 400"
+            "WHERE t.status = 'completed' AND t.idempotency_key ~ '^seed-[0-9]' ORDER BY t.created_at DESC LIMIT 400"
         ).fetchall()[::57]):
             opened_at = min(when + timedelta(days=rng.randint(1, 6)), now - timedelta(hours=n + 1))
             via_agent = n % 2 == 0
@@ -328,6 +382,7 @@ def seed(url: str, reset: bool) -> None:
 
     print(f"Seeded {len(CUSTOMERS)} customers, {len(account_ids)} accounts, "
           f"{len(EMPLOYEES)} employees, 1 admin, {len(rows)} ordinary transfers, {len(audit)} audit entries.")
+    print(f"Unusual transfers: {counts}")
 
 
 if __name__ == "__main__":

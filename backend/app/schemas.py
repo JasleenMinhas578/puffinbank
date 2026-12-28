@@ -15,8 +15,8 @@ class TransferRequest(BaseModel):
     to_account_number: str = Field(min_length=1, max_length=34)
     # An integer number of cents. The service checks it is positive.
     amount_cents: int
-    idempotency_key: str = Field(min_length=8, max_length=100)
-    description: str = Field(default="", max_length=80)
+    idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
+    description: str = Field(default="", max_length=80, pattern=r"^[^\x00-\x1f]*$")
 
 
 class OrderRequest(BaseModel):
@@ -24,7 +24,7 @@ class OrderRequest(BaseModel):
     fund_id: UUID
     side: str = Field(pattern="^(buy|sell)$")
     amount_cents: int
-    idempotency_key: str = Field(min_length=8, max_length=100)
+    idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
 
 
 class DecisionRequest(BaseModel):

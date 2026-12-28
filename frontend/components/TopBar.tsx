@@ -20,7 +20,7 @@ export function TopBar({ user, plain = false, links: pageLinks = [] }: { user?: 
   const links = !user ? pageLinks : {
     customer: [{ href: "/accounts", label: "Accounts and transfers" }, { href: "/invest", label: "Invest" }, { href: "/ask", label: "Policy questions" }],
     employee: [{ href: "/staff/fraud", label: "Fraud review" }, { href: "/staff/approvals", label: "Approvals" }, { href: "/ask", label: "Policy questions" }],
-    admin: [{ href: "/staff/audit", label: "Oversight" }, { href: "/ask", label: "Policy questions" }],
+    admin: [{ href: "/staff/audit", label: "Oversight" }, { href: "/staff/model", label: "Fraud model" }, { href: "/ask", label: "Policy questions" }],
   }[user.role];
   return (
     <header className="bar">

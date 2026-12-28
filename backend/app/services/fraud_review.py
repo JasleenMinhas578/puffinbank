@@ -85,7 +85,9 @@ def decide_alert(conn: psycopg.Connection, user: CurrentUser, alert_id: UUID, de
 
         new_txn_status = "completed" if decision == "approve" else "rejected"
         new_alert_status = "approved" if decision == "approve" else "rejected"
-        conn.execute("UPDATE transactions SET status = %s, updated_at = now() WHERE id = %s", (new_txn_status, txn["id"]))
+        # The decision is also the label the fraud model learns from: rejected = fraud, approved = genuine.
+        conn.execute("UPDATE transactions SET status = %s, fraud_label = %s, updated_at = now() WHERE id = %s",
+                     (new_txn_status, decision == "reject", txn["id"]))
         conn.execute(
             "UPDATE fraud_alerts SET status = %s, reviewed_by = %s, reviewed_at = now() WHERE id = %s",
             (new_alert_status, user.id, alert_id),

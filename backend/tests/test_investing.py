@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.errors import Forbidden, InsufficientFunds, InvalidRequest, NotFound
+from app.errors import Conflict, Forbidden, InsufficientFunds, InvalidRequest, NotFound
 from app.services import agent, investing
 
 
@@ -75,3 +75,36 @@ def test_the_assistant_can_read_funds_but_has_no_order_tool(conn, bank, market, 
     result = agent.run(conn, market["alice"], "Buy me some of the test fund")
     assert result["actions"] == [{"tool": "list_funds", "ok": True}, {"tool": "buy_fund", "ok": False}]
     assert bank.balance(market["a"]) == 100_000 and bank.count("investment_orders") == 0
+
+
+def test_buying_then_selling_never_creates_money(conn, bank):
+    """Rounding favours the bank on both sides, so a buy and sell pair cannot gain a cent."""
+    user = bank.user()
+    account = bank.account(user, 100_000)
+    fund = conn.execute(
+        "INSERT INTO funds (ticker, name, kind, risk_level, fee_percent, price_cents, summary) "
+        "VALUES ('PODD', 'Odd Price Fund', 'Shares', 3, 0.20, 21655, 'x') RETURNING id").fetchone()["id"]
+    for n in range(5):
+        investing.place_order(conn, user, account["id"], fund, "buy", 217, f"round-buy-{n:04d}")
+    units = conn.execute("SELECT units FROM holdings WHERE user_id = %s", (user.id,)).fetchone()["units"]
+    sold = 0
+    for n in range(5):
+        try:
+            investing.place_order(conn, user, account["id"], fund, "sell", 218, f"round-sell-{n:04d}")
+            sold += 218
+        except InvalidRequest:
+            break
+    balance = conn.execute("SELECT balance_cents FROM accounts WHERE id = %s", (account["id"],)).fetchone()["balance_cents"]
+    assert units > 0 and balance <= 100_000 and balance == 100_000 - 5 * 217 + sold
+
+
+def test_a_reused_request_key_for_a_different_order_is_refused(conn, bank):
+    user = bank.user()
+    account = bank.account(user, 100_000)
+    fund = conn.execute(
+        "INSERT INTO funds (ticker, name, kind, risk_level, fee_percent, price_cents, summary) "
+        "VALUES ('PKEY', 'Key Fund', 'Shares', 3, 0.20, 1000, 'x') RETURNING id").fetchone()["id"]
+    investing.place_order(conn, user, account["id"], fund, "buy", 5_000, "same-key-0001")
+    assert investing.place_order(conn, user, account["id"], fund, "buy", 5_000, "same-key-0001")["replayed"]
+    with pytest.raises(Conflict):
+        investing.place_order(conn, user, account["id"], fund, "buy", 9_000, "same-key-0001")

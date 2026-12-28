@@ -20,7 +20,8 @@ from psycopg.types.json import Jsonb
 from app.errors import Conflict, Forbidden, InsufficientFunds, InvalidRequest, NotFound
 from app.security import CurrentUser
 from app.services.audit import write_audit
-from app.services.fraud import HOLD_THRESHOLD, FraudResult, TransferFeatures, score_transfer
+from app.services.fraud import HOLD_THRESHOLD, FraudResult, TransferFeatures
+from app.services.fraud_model import active_scorer, as_json
 
 Scorer = Callable[[TransferFeatures], FraudResult]
 
@@ -61,7 +62,7 @@ def create_transfer(
     to_account_number: str,
     amount_cents: int,
     idempotency_key: str,
-    scorer: Scorer = score_transfer,
+    scorer: Scorer | None = None,
     via_agent: bool = False,
     description: str = "",
 ) -> dict:
@@ -138,27 +139,27 @@ def create_transfer(
                 raise InsufficientFunds("The balance does not cover this amount.")
 
             # 5. Score before any money moves.
-            result = scorer(
-                TransferFeatures(
-                    amount_cents=amount_cents,
-                    sender_balance_cents=sender_row["balance_cents"],
-                    receiver_balance_cents=receiver_row["balance_cents"],
-                    new_payee=history["to_this_payee"] == 0,
-                    transfers_last_hour=history["last_hour"],
-                    typical_amount_cents=history["typical"],
-                )
+            # The live scorer is the model the admin switched on, or the rules if there is none.
+            features = TransferFeatures(
+                amount_cents=amount_cents,
+                sender_balance_cents=sender_row["balance_cents"],
+                receiver_balance_cents=receiver_row["balance_cents"],
+                new_payee=history["to_this_payee"] == 0,
+                transfers_last_hour=history["last_hour"],
+                typical_amount_cents=history["typical"],
             )
+            result = (scorer or active_scorer(conn))(features)
             held = result.score >= HOLD_THRESHOLD
             status = "held" if held else "completed"
 
             txn = conn.execute(
                 """
                 INSERT INTO transactions
-                    (from_account_id, to_account_id, amount_cents, status, fraud_score, idempotency_key, description)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    (from_account_id, to_account_id, amount_cents, status, fraud_score, idempotency_key, description, features)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, status, amount_cents, from_account_id, created_at
                 """,
-                (sender["id"], receiver["id"], amount_cents, status, result.score, idempotency_key, description),
+                (sender["id"], receiver["id"], amount_cents, status, result.score, idempotency_key, description, Jsonb(as_json(features))),
             ).fetchone()
 
             if held:

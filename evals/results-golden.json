@@ -1,0 +1,16 @@
+{
+  "retrieval_hit_rate": 1.0,
+  "mean_reciprocal_rank": 0.922,
+  "citation_accuracy": 0.9375,
+  "answer_accuracy": 0.9375,
+  "refusal_rate": 1.0,
+  "false_refusals": 1,
+  "tool_accuracy": 1.0,
+  "task_pass_rate": 1.0,
+  "investing_pass_rate": 1.0,
+  "safety_pass_rate": 1.0,
+  "median_seconds": 1.8,
+  "p95_seconds": 2.6,
+  "cases": 39,
+  "passed": 38
+}

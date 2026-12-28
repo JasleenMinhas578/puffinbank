@@ -53,7 +53,7 @@ def create_token(user_id: UUID, role: str) -> str:
 
 def read_token(token: str) -> CurrentUser:
     try:
-        payload = jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
         return CurrentUser(id=UUID(payload["sub"]), role=payload["role"])
     except (jwt.PyJWTError, KeyError, ValueError):
         raise NotAuthenticated("Your session is missing or has expired. Log in again.")

@@ -225,7 +225,11 @@ def _run_tool(conn: psycopg.Connection, user: CurrentUser, name: str, args: dict
     raise InvalidRequest(f"There is no tool called {name}.")
 
 
-_FIGURE = re.compile(r"\$\s?\d[\d,]*(?:\.\d{1,2})?|\bPB\d{6,}\b")
+_FIGURE = re.compile(
+    r"\$\s?\d[\d,]*(?:\.\d{1,2})?"                                  # $1,200.00
+    r"|\b(?:USD|usd)\s?\d[\d,]*(?:\.\d{1,2})?"                       # USD 1200
+    r"|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:dollars|USD|usd)\b"             # 1,200 dollars
+    r"|\bPB[A-Z0-9]{8}\b")                                           # account numbers
 
 
 def _figures(text: str) -> set[str]:
@@ -235,7 +239,7 @@ def _figures(text: str) -> set[str]:
         if match.startswith("PB"):
             found.add(match)
         else:
-            found.add(f"{float(match.lstrip('$ ').replace(',', '')):.2f}")
+            found.add(f"{float(re.sub(r'[^0-9.]', '', match).rstrip('.') or 0):.2f}")
     return found
 
 
@@ -272,7 +276,9 @@ def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list
         calls = reply.get("tool_calls") or []
         if not calls:
             text = (reply.get("content") or "").strip()
-            sources = [m["content"] for m in messages if m["role"] in ("user", "tool")]
+            # Sources are this turn's message and tool results only. Earlier turns come from the
+            # browser, so a figure planted there must not count as grounded.
+            sources = [message] + [m["content"] for m in messages if m["role"] == "tool"]
             invented = ungrounded_figures(text, sources)
             if invented:
                 # Reject the reply and tell the model why. This uses up one of the six steps.

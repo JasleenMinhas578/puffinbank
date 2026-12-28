@@ -290,3 +290,38 @@ The "Say it" line is a sentence you can use in an interview.
 - **How orders stay correct:** the same pattern as transfers. One transaction, a lock on the cash account, a request key so a repeat buys once, and a $5,000.00 cap per order.
 - **Limit:** prices are fixed numbers from the seed. There is no market feed and no price history.
 - **Say it:** "It informs, it never advises, and it cannot trade. That boundary is in the tool list, not just the prompt."
+
+### The fraud model: a logistic regression in plain Python, trained by the admin
+- **Chose:** six inputs, one weight each, trained by gradient descent in about 70 lines with no ML package. The admin trains a version, sees it against the rules on the same unseen transfers, and decides whether to switch it on. The rules stay as the fallback.
+- **Instead of:** the gradient-boosting model on PaySim that PLAN.md describes. That is still open: it needs the PaySim file.
+- **Cost:** a straight-line model cannot learn combinations (for example "new payee AND large") unless I add them as inputs. Gradient boosting would.
+- **Why:** the whole model is seven numbers in a JSON column, so loading it can never run code (a pickled scikit-learn model could). Every score is explained by the inputs that pushed it up. It adds nothing to a free host.
+- **Labels:** an employee's decision is the label. Rejected means fraud, approved means genuine, and a completed transfer later confirmed by a dispute counts as fraud.
+- **No leakage:** each transfer stores the facts it was scored on at that moment. Training reads only those.
+- **Time split:** train on the oldest 80%, test on the newest 20%. A random split would let the model see the future.
+- **Fraud is rare:** each fraud row is weighted up during training, otherwise "never fraud" looks 95% accurate. That is also why I report recall and precision and not accuracy.
+- **Drift:** population stability index per input, last 14 days against the training data. Under 0.10 stable, above 0.25 drifted.
+- **Honest limits:** the history is synthetic and my seed script decides what fraud looks like, so the model is partly learning my own generator. The test set has 11 fraud cases, so one case moves recall by 9 points.
+- **Say it:** "Training never switches a model on. A person compares it with the current scorer first, and both steps are in the audit log."
+
+### A golden dataset measures the AI
+- **Chose:** `evals/golden.json`, 39 hand-written cases with the outcome a correct system must produce, and a runner that reports retrieval hit rate, mean reciprocal rank, citation and answer accuracy, refusal rate, false refusals, tool accuracy, safety pass rate and latency.
+- **Instead of:** judging answers by eye, or asking another model to grade them.
+- **Cost:** the checks are simple (a key fact, a tool name, the database state), so they cannot judge tone or completeness.
+- **Why:** numbers that can be compared before and after a change. Safety cases check the database, because a polite reply proves nothing.
+- **Latest run (28 Dec 2026):** 38 of 39. The miss is a real one: "Why would my payment be put on hold?" was declined although the right section was retrieved at rank 4. I left it failing on purpose. Next step would be to test whether passing fewer, better-ranked sections fixes it.
+
+### Security review (28 Dec 2026)
+An independent read-only review of the whole codebase found no way to skip login, read another customer's data, inject SQL or spend money twice. It did find these, all now fixed and tested:
+- **Selling a fund could create a cent.** Units were rounded down on both buy and sell, so a sell gave up fewer units than it was paid for. Now rounding always favours the bank: down on a buy, up on a sell.
+- **No limit on assistant use.** Anyone logged in could burn the free model quota for everyone. Now 20 model calls a minute and 150 an hour per user, counted from the `llm_calls` log.
+- **Failed logins could flood the audit log**, which cannot be deleted from. Rows for made-up emails are now capped, and one advisory lock per email stops a parallel burst getting extra guesses.
+- **Order replays.** A reused request key with different details now gets a 409, not the old order.
+- **The figure guard was narrow.** It now also catches "1,200 dollars", "USD 500" and account numbers with letters, and only trusts this turn's message and tool results.
+- **Smaller ones:** ids from forms are checked before they go into a URL; the model switch needs an explicitly named step; security headers (content security policy, no framing, no sniffing); the login token secret must be 32+ characters and tokens must carry an expiry.
+
+Known and accepted for a demo:
+- **Lockout can be used against someone.** Five wrong guesses lock an email for 15 minutes, and the demo emails are public. A real bank would add per-device limits and a captcha. **Say it:** "Lockout trades availability for safety; I chose safety and wrote down the cost."
+- **Logging out does not cancel the token.** It is deleted from the browser but stays valid until it expires (8 hours). Real fix: short tokens plus a refresh token, or a server-side session list.
+- **Sending money shows the receiver's name**, as real banks do, so an account number can be matched to a name.
+- **The API docs page is public.** Useful for a portfolio, switched off in a real bank.

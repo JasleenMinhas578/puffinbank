@@ -45,7 +45,7 @@ export function FraudDemo() {
         <p>{held ? "No money moves. An employee sees it with these reasons:" : "The money moves straight away."}</p>
         {result.reasons.length > 0 && <ul className="reasons">{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
       </div>
-      <p className="hint">Sample account with a made-up balance of {formatCents(SAMPLE_BALANCE)}. This runs the bank&rsquo;s current rules in your browser.</p>
+      <p className="hint">Sample account with a made-up balance of {formatCents(SAMPLE_BALANCE)}. This runs the bank&rsquo;s fallback rules in your browser. Live transfers are scored by the trained model.</p>
     </div>
   );
 }

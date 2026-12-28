@@ -5,18 +5,20 @@ from fastapi import APIRouter, Depends
 from app.db import get_conn
 from app.deps import get_current_user
 from app.schemas import AgentRequest, ChatRequest, DecisionRequest, DisputeRequest, OrderRequest
-from app.services import agent, audit_view, cards, chat, disputes, investing
+from app.services import agent, audit_view, cards, chat, disputes, fraud_model, investing, llm
 
 router = APIRouter()
 
 
 @router.post("/chat", tags=["ai"])
 def ask(body: ChatRequest, user=Depends(get_current_user), conn=Depends(get_conn)):
+    llm.check_budget(conn, user.id)
     return chat.answer(conn, user, body.question)
 
 
 @router.post("/agent", tags=["ai"])
 def run_agent(body: AgentRequest, user=Depends(get_current_user), conn=Depends(get_conn)):
+    llm.check_budget(conn, user.id)
     return agent.run(conn, user, body.message, [turn.model_dump() for turn in body.history])
 
 
@@ -69,6 +71,21 @@ def decide_approval(approval_id: UUID, body: DecisionRequest, user=Depends(get_c
 def audit(limit: int = 100, show: str = "all", role: str = "", days: int = 0, q: str = "",
           user=Depends(get_current_user), conn=Depends(get_conn)):
     return audit_view.list_audit(conn, user, limit, show, role, days, q[:100])
+
+
+@router.get("/admin/model", tags=["admin"])
+def model_overview(user=Depends(get_current_user), conn=Depends(get_conn)):
+    return fraud_model.overview(conn, user)
+
+
+@router.post("/admin/model/train", tags=["admin"])
+def model_train(user=Depends(get_current_user), conn=Depends(get_conn)):
+    return fraud_model.train(conn, user)
+
+
+@router.post("/admin/model/use", tags=["admin"])
+def model_use(version: int | None = None, user=Depends(get_current_user), conn=Depends(get_conn)):
+    return fraud_model.choose(conn, user, version)
 
 
 @router.get("/admin/summary", tags=["admin"])

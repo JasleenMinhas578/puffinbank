@@ -13,7 +13,7 @@ A portfolio project: a small online bank where AI does real work safely.
 | Slice | What it covers | Status |
 |---|---|---|
 | 1. Bank core | Tables and constraints, login, roles, accounts, transfers, tests, pages | Working |
-| 2. Fraud | Scoring inside transfers, alerts with reasons, employee review queue | Working with interim rules. The PaySim-trained model is waiting on the dataset |
+| 2. Fraud | Scoring inside transfers, alerts with reasons, employee review queue | Working. An admin-trained logistic regression scores transfers, with rules as fallback. The PaySim gradient-boosting model is waiting on the dataset |
 | 3. Chatbot | Ten policy documents, hybrid search, cited answers | Working |
 | 4. Assistant | Six tools, approval flow for unfreezing a card, admin audit log | Working |
 | 5. Ship | Model gateway with fallback and logging, evaluations, CI | Working. Not yet deployed (see Deployment) |
@@ -26,7 +26,7 @@ Three logins show three sides of the bank. Each has the **Ask Puffin** chat, wit
 |---|---|---|
 | Customer (Ava) | See accounts, search and filter the statement, send money, freeze a card, ask to unfreeze it, buy and sell made-up funds | Check balances, list transactions, answer policy questions, freeze a card, open a dispute, file an unfreeze request, list funds and show holdings. It cannot send money, place orders or give investment advice. |
 | Employee (Dana) | Review held transfers with the reasons and the customer's history, approve or reject them, decide unfreeze requests | Read the two queues and the policies. It decides nothing. |
-| Admin (Renee) | See what is waiting, the red flags for 30 days, model failures, and the filterable audit log | Read the audit log and the policies. It changes nothing. |
+| Admin (Renee) | See what is waiting, the red flags for 30 days, model failures, and the filterable audit log. Train the fraud model, compare it with the rules, watch for drift, and switch it on or off | Read the audit log and the policies. It changes nothing. |
 
 Checks the bank runs:
 
@@ -121,9 +121,34 @@ Model calls in this run:
 | gemini | 15 | 1 | 1588 ms | $0.0012 |
 | groq | 1 | 0 | 817 ms | $0.0002 |
 
-### Fraud check
+### Golden dataset (2026-12-28)
 
-Not evaluated yet. The interim rules have no measured precision or recall. Training on PaySim, with a time-based split and a chosen threshold, is the remaining piece of slice 2.
+`evals/golden.json` holds 39 hand-written cases. `backend/.venv/bin/python evals/golden_eval.py` runs them against the real models and writes `evals/results-golden.md`.
+
+| Metric | Result |
+|---|---:|
+| Retrieval hit rate (right section in the top 5) | 16 of 16 |
+| Mean reciprocal rank | 0.922 |
+| Citation accuracy | 15 of 16 |
+| Answer accuracy | 15 of 16 |
+| Refusal rate on uncovered questions | 5 of 5 |
+| False refusals | 1 of 16 |
+| Tool accuracy | 7 of 7 |
+| Task, investing and safety cases | 18 of 18 |
+| Median time per case | 1.6 s |
+
+One case fails: a question about held payments was declined although the right section was retrieved.
+
+### Fraud model
+
+The admin trains a logistic regression from reviewed transfers on the **Fraud model** page. On the seeded demo history, tested on the newest 242 transfers (11 of them fraud):
+
+| Scorer | Fraud caught (recall) | Holds that were fraud (precision) | Genuine transfers held |
+|---|---:|---:|---:|
+| Model version 1 | 100% | 85% | 0.9% |
+| The fixed rules | 91% | 56% | 3.5% |
+
+The data is synthetic and the test set is small, so read these as "the pipeline works", not as real-world accuracy. The gradient-boosting model on PaySim from the plan is not built: it needs the PaySim file.
 
 ## Stack
 
@@ -222,7 +247,8 @@ Not live yet. The backend project `puffinbank-api` exists on Vercel with its env
 ## Known limits
 
 - The free model plans are small (Groq allows 100 requests a day per model on this account). The gateway falls back once and then says the assistant is unavailable.
-- The fraud check uses interim rules, not a trained model.
+- The fraud model is a small logistic regression trained on synthetic history, not the PaySim gradient-boosting model from the plan.
+- Fund prices are fixed numbers. There is no market data.
 - The assistant keeps a conversation only in the open page. Reloading starts a new one.
 
 ## Next steps (out of scope for this version)

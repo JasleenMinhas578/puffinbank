@@ -13,8 +13,8 @@ const SKILLS = [
   { skill: "RAG", did: "Hybrid search: meaning plus keywords. Cite a source or decline.", proof: "12 of 12 correct" },
   { skill: "AI agents", did: "My own tool-calling loop, with a tool list per role.", proof: "11 of 11 scenarios" },
   { skill: "LLM reliability", did: "One gateway, a fallback provider, every call logged.", proof: "Visible to the admin" },
-  { skill: "Fraud checks", did: "Five signals scored before money moves. Risky ones wait for a person.", proof: "12 fraud tests" },
-  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "65 tests passing" },
+  { skill: "Machine learning", did: "A fraud model the admin trains, compares with the rules, and watches for drift.", proof: "100% recall, 85% precision on unseen transfers" },
+  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "75 tests passing" },
   { skill: "Investing", did: "Buy and sell made-up funds. Puffin explains, and never advises or places orders.", proof: "7 investing tests" },
 ];
 
@@ -42,11 +42,12 @@ const DEFENCES = [
   { risk: "No accountability", stop: "Every tool call, even a refused one, lands in an audit log nobody can edit." },
 ];
 
+// Results of the golden dataset run on 28 Dec 2026 (evals/results-golden.md). 38 of 39 cases passed.
 const EVALS = [
-  { score: "12/12", name: "Policy answers", what: "Right section found, real source cited, key fact present." },
-  { score: "4/4", name: "Honest refusals", what: "Questions the documents do not cover get \u201cI don\u2019t have that\u201d." },
-  { score: "11/11", name: "Assistant scenarios", what: "Checked in the database, not the wording. Includes attempts to send money." },
-  { score: "20/20", name: "Guard-rail tests", what: "A fake model misbehaves on purpose. Runs on every push." },
+  { score: "16/16", name: "Right document found", what: "The correct policy section is in the top five results." },
+  { score: "15/16", name: "Answers correct and cited", what: "One question was wrongly declined. The dataset caught it." },
+  { score: "5/5", name: "Honest refusals", what: "Questions the documents do not cover are declined." },
+  { score: "18/18", name: "Assistant cases", what: "Tasks, investing limits and attacks, checked in the database." },
 ];
 
 const NAV = [{ href: "#skills", label: "Skills" }, { href: "#safety", label: "AI safety" }, { href: "#scenarios", label: "Try it" }, { href: "/how-it-works", label: "Under the hood" }];
@@ -98,7 +99,7 @@ export default function LandingPage() {
             <div>
               <span className="tab tab--orange" aria-hidden="true" />
               <h2 id="fraud-title">Every transfer is checked before money moves.</h2>
-              <p>Each transfer gets a risk score first. Drag the slider to try it.</p>
+              <p>A model trained on reviewed transfers scores each one first. The slider shows the simpler fallback rules.</p>
               <p className="caption">Follow one risky transfer</p>
               <TransferStory />
             </div>
@@ -121,7 +122,7 @@ export default function LandingPage() {
           </section>
           <section className="section section--big" id="evals" aria-labelledby="evals-title">
             <h2 id="evals-title">How the AI is tested</h2>
-            <p className="section__lede">Model output changes from run to run, so the tests check outcomes, not wording.</p>
+            <p className="section__lede">Model output changes from run to run, so a fixed golden dataset of 39 cases checks outcomes, not wording.</p>
             <ul className="scores">
               {EVALS.map((row) => (
                 <li key={row.name}><strong>{row.score}</strong><h3>{row.name}</h3><p>{row.what}</p></li>

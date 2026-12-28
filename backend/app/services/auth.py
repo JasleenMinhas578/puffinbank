@@ -14,7 +14,23 @@ _PUBLIC_COLUMNS = "id, email, full_name, role"
 MAX_FAILED_LOGINS = 5
 
 
+# Failed logins for unknown emails are logged too, but only up to this many per 15 minutes in total,
+# so nobody can flood the append-only audit log by guessing made-up addresses.
+MAX_UNKNOWN_FAILURES = 100
+
+
 def login(conn: psycopg.Connection, email: str, password: str) -> dict:
+    with conn.transaction():
+        # One attempt per email at a time, so a parallel burst cannot slip past the count below.
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (email.strip().lower()[:200],))
+        result = _login(conn, email, password)
+    # Raised after the transaction, so the failure row above is kept.
+    if result is None:
+        raise NotAuthenticated("That email and password do not match.")
+    return result
+
+
+def _login(conn: psycopg.Connection, email: str, password: str) -> dict | None:
     # Lockout: after 5 wrong passwords in 15 minutes, this email must wait. Checked before the
     # password, so a locked account cannot be guessed at even with the right answer.
     recent = conn.execute(
@@ -30,11 +46,15 @@ def login(conn: psycopg.Connection, email: str, password: str) -> dict:
     password_ok = verify_password(password, row["password_hash"] if row else _DUMMY_HASH)
     if row is None or not password_ok:
         # A failed login is worth an admin's attention when it repeats. The password is never logged.
-        conn.execute(
-            "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'user', %s)",
-            (row["id"] if row else None, row["role"] if row else "unknown", email.strip().lower()[:200]),
-        )
-        raise NotAuthenticated("That email and password do not match.")
+        noise = row is None and conn.execute(
+            "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND actor_id IS NULL AND created_at > now() - interval '15 minutes'"
+        ).fetchone()["n"] >= MAX_UNKNOWN_FAILURES
+        if not noise:
+            conn.execute(
+                "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'user', %s)",
+                (row["id"] if row else None, row["role"] if row else "unknown", email.strip().lower()[:200]),
+            )
+        return None
     return {
         "access_token": create_token(row["id"], row["role"]),
         "token_type": "bearer",

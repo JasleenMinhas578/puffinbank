@@ -102,3 +102,21 @@ export type Portfolio = {
   holdings: { fund_id: string; ticker: string; name: string; risk_level: number; price_cents: number; units: string; value_cents: number }[];
   orders: { id: string; side: "buy" | "sell"; amount_cents: number; units: string; created_at: string; ticker: string; name: string }[];
 };
+
+export type ModelMeasures = {
+  precision: number; recall: number; f1: number; false_positive_rate: number; average_precision: number;
+  caught: number; missed: number; false_alarms: number; correctly_passed: number;
+};
+export type ModelOverview = {
+  active_version: number | null;
+  drift_from_version: number | null;
+  recent_transfers: number;
+  labels: { usable: number; fraud: number; confirmed_genuine: number; since_training: number };
+  weekly: { week: string; transfers: number; held: number; fraud: number }[];
+  drift: { input: string; trained_mean: number; recent_mean: number | null; psi: number | null; status: "stable" | "watch" | "drifted" | "not enough data" }[];
+  inputs: string[];
+  models: {
+    version: number; trained_at: string; rows_used: number; fraud_rows: number; active: boolean; trained_by_name: string | null; weights: number[];
+    metrics: { model: ModelMeasures; rules: ModelMeasures; train_rows: number; test_rows: number; test_fraud: number };
+  }[];
+};

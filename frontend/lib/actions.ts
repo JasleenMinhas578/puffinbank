@@ -88,12 +88,16 @@ export async function sendMoney(_previous: TransferState, form: FormData): Promi
   };
 }
 
+// Ids from a form go into a URL path, so anything that is not a plain id is refused first.
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type DecisionState = { error?: string };
 
 /** An employee approves or rejects a held transfer. */
 export async function decideAlert(_previous: DecisionState, form: FormData): Promise<DecisionState> {
   const id = String(form.get("alert_id") ?? "");
   const decision = String(form.get("decision") ?? "");
+  if (!ID.test(id)) return { error: "That case could not be found. Nothing was changed." };
   try {
     await api(`/fraud/alerts/${id}/decision`, { method: "POST", body: { decision } });
   } catch (error) {
@@ -108,6 +112,7 @@ export async function decideAlert(_previous: DecisionState, form: FormData): Pro
 export async function decideApproval(_previous: DecisionState, form: FormData): Promise<DecisionState> {
   const id = String(form.get("alert_id") ?? "");
   const decision = String(form.get("decision") ?? "");
+  if (!ID.test(id)) return { error: "That request could not be found. Nothing was changed." };
   try {
     await api(`/approvals/${id}/decision`, { method: "POST", body: { decision } });
   } catch (error) {
@@ -124,6 +129,7 @@ export type CardState = { error?: string; done?: string };
 export async function changeCard(_previous: CardState, form: FormData): Promise<CardState> {
   const id = String(form.get("card_id") ?? "");
   const step = form.get("step") === "freeze" ? "freeze" : "unfreeze-request";
+  if (!ID.test(id)) return { error: "That card could not be found. Nothing was changed." };
   try {
     await api(`/cards/${id}/${step}`, { method: "POST" });
   } catch (error) {
@@ -132,6 +138,30 @@ export async function changeCard(_previous: CardState, form: FormData): Promise<
   }
   revalidatePath("/accounts");
   return { done: step === "freeze" ? "The card is frozen." : "Your request was sent to a PuffinBank employee." };
+}
+
+export type ModelState = { error?: string; done?: string };
+
+/** The admin trains a fraud model, switches one on, or goes back to the rules. */
+export async function manageModel(_previous: ModelState, form: FormData): Promise<ModelState> {
+  const step = String(form.get("step") ?? "");
+  const version = Number(form.get("version"));
+  try {
+    if (step === "train") {
+      const trained = await api<{ version: number }>("/admin/model/train", { method: "POST" });
+      revalidatePath("/staff/model");
+      return { done: `Version ${trained.version} is trained. It is not live until you switch it on.` };
+    }
+    // Each step is named exactly. An unclear request changes nothing, so live scoring cannot be switched by accident.
+    if (step === "use" && Number.isInteger(version) && version > 0) await api(`/admin/model/use?version=${version}`, { method: "POST" });
+    else if (step === "rules") await api("/admin/model/use", { method: "POST" });
+    else return { error: "That could not be done. Nothing was changed." };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    return { error: error instanceof ApiError ? error.message : "That could not be done. Nothing was changed." };
+  }
+  revalidatePath("/staff/model");
+  return {};
 }
 
 export type OrderState = { ok?: boolean; message?: string };
