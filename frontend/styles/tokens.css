@@ -1,59 +1,66 @@
 /*
- * PuffinBank design tokens: the "Safety Paper" direction.
- * Every page and component uses these names. No one-off colors, font sizes
- * or spacing values anywhere else in the app.
+ * PuffinBank design tokens: the "Puffin Plumage" direction.
+ * The bank wears its bird: a blue-black back, a white front, and the beak's
+ * three colour bands as the brand. Every page and component uses these names.
+ * No one-off colors, font sizes or spacing values anywhere else in the app.
  */
 :root {
-  /* Color: surfaces. A cool, very light green tint, like cheque safety paper. */
-  --color-ground: #eef3ef;        /* page background */
-  --color-surface: #fbfcfa;       /* tables, forms */
-  --color-field: #ffffff;         /* inside inputs */
-  --color-rule: #c9d5ce;          /* hairlines between rows */
-  --color-rule-strong: #8a9a92;   /* input borders (3:1 against the surface) */
+  /* Color: the plumage. */
+  --color-black: #111315;         /* the back: top bar, hero, table heads */
+  --color-on-black: #ffffff;
+  --color-on-black-muted: #c5cbd1;
+  --color-ground: #f3f5f6;        /* page background: white with a breath of sea grey */
+  --color-surface: #ffffff;       /* the front: tables, forms */
+  --color-field: #ffffff;
+  --color-rule: #dde2e6;          /* lines between rows */
+  --color-rule-strong: #7d8790;   /* input borders (3:1 against white) */
+  --color-ink: #111315;
+  --color-ink-muted: #4d565e;
 
-  /* Color: ink. Greens so dark they read as black, tinted from the ground. */
-  --color-ink: #14261f;           /* text */
-  --color-ink-muted: #4a5c54;     /* secondary text, column headers */
-  --color-shell: #1e3a32;         /* top bar */
-  --color-on-shell: #eaf2ec;      /* text on the top bar */
-  --color-on-shell-muted: #b9cdc2;
-
-  /* Color: the one accent. Signature blue, for the primary action only. */
-  --color-accent: #1f3fbf;
-  --color-accent-hover: #18329a;
-  --color-on-accent: #ffffff;
+  /* Color: the beak. Orange is the one accent for primary actions.
+     Yellow and slate appear only in the three-band beak mark and the landing
+     page's feature bands and markers, never on actions or status. */
+  --color-accent: #f2542d;
+  --color-accent-hover: #e0431d;
+  --color-on-accent: #111315;
+  --color-beak-yellow: #f6b93b;
+  --color-beak-slate: #8fb1c9;
 
   /* Color: status. Each status also has its own icon and word. */
-  --color-held: #7a4e00;
-  --color-held-tint: #fbf3dc;
-  --color-completed: #1f6b45;
-  --color-rejected: #a3271f;
-  --color-rejected-tint: #f8ecea;
-  --color-frozen: #44546f;
-  --color-pending: #4a5c54;
-  --color-error: #a3271f;
-  --color-error-tint: #f8ecea;
+  --color-held: #7a4a00;
+  --color-held-tint: #fdf3d9;
+  --color-completed: #17663f;
+  --color-rejected: #a5281f;
+  --color-rejected-tint: #fbebe8;
+  --color-frozen: #2f5673;
+  --color-pending: #4d565e;
+  --color-error: #a5281f;
+  --color-error-tint: #fbebe8;
 
-  /* Type. Libre Franklin: the gothic of forms and cheques, with true tabular
-     figures. Source Code Pro: same family tree, for account numbers and
-     references, where every character must be unambiguous. */
-  --font-sans: var(--font-franklin), "Helvetica Neue", Arial, sans-serif;
+  /* Type. Bricolage Grotesque: a heavy, friendly display face for headings.
+     Hanken Grotesk: a plain, very readable text face with tabular figures.
+     Source Code Pro: account numbers and references, where characters must
+     be unambiguous. */
+  --font-display: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-source-code), "SF Mono", Menlo, monospace;
 
-  --text-xs: 0.75rem;     /* 12px: column headers, notices */
-  --text-sm: 0.8125rem;   /* 13px: status labels, hints, references */
-  --text-base: 0.875rem;  /* 14px: table data, body */
+  --text-xs: 0.8125rem;   /* 13px: column headers, notices */
+  --text-sm: 0.875rem;    /* 14px: status labels, hints, references */
+  --text-base: 0.9375rem; /* 15px: table data, body */
   --text-md: 1rem;        /* 16px: form inputs, buttons */
-  --text-lg: 1.125rem;    /* 18px: section headings, wordmark */
-  --text-xl: 1.375rem;    /* 22px: page headings */
-  --text-amount: 1.625rem;/* 26px: the amount box */
+  --text-lg: 1.25rem;     /* 20px: section headings, wordmark */
+  --text-xl: 1.75rem;     /* 28px: page headings */
+  --text-amount: 1.75rem; /* 28px: the amount box */
+  --text-hero: clamp(2.5rem, 1.2rem + 5.2vw, 5.5rem); /* landing headline */
 
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --leading-tight: 1.25;
-  --leading-normal: 1.45;
+  --weight-heavy: 800;
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
 
   /* Spacing: a 4px scale. */
   --space-1: 0.25rem;
@@ -63,16 +70,21 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+  --space-8: 5rem;
 
-  /* Shape and size. Corners are nearly square, like printed boxes. */
-  --radius: 2px;
+  /* Shape and size. Rounded like the bird, pills for anything you press. */
+  --radius: 0.5rem;
+  --radius-large: 0.875rem;
+  --radius-pill: 999px;
   --border: 1px solid var(--color-rule);
+  --border-strong: 1.5px solid var(--color-black);
   --control-height: 2.75rem;      /* 44px: comfortable touch target */
-  --bar-height: 3.5rem;
-  --page-max: 82rem;
+  --bar-height: 4rem;
+  --page-max: 80rem;
   --form-width: 25rem;
 
-  /* Motion: short, only for state changes. */
+  /* Motion: short for state changes, one longer entrance on the landing page. */
   --duration: 160ms;
+  --duration-enter: 700ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }

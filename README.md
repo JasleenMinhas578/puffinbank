@@ -119,7 +119,7 @@ Not evaluated yet. The interim rules have no measured precision or recall. Train
 | Hosting | Vercel (Hobby) |
 | Tests | pytest against a real Postgres test database, GitHub Actions |
 
-Why each was chosen, what was rejected and the trade-offs are in [DECISIONS.md](DECISIONS.md). The full brief is [PLAN.md](PLAN.md), and the design documents are in [docs/](docs/).
+Why each was chosen, what was rejected and the trade-offs are in [DECISIONS.md](DECISIONS.md). The full brief is [PLAN.md](PLAN.md), the design documents are in [docs/](docs/), and the visual system ("Puffin Plumage") is recorded in [DESIGN.md](DESIGN.md).
 
 ## Run it locally
 

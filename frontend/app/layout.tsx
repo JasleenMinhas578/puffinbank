@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Libre_Franklin, Source_Code_Pro } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, Source_Code_Pro } from "next/font/google";
 
 import "./globals.css";
 
 // Fonts are downloaded at build time and served from our own domain.
-const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 const sourceCode = Source_Code_Pro({ subsets: ["latin"], variable: "--font-source-code", display: "swap" });
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${franklin.variable} ${sourceCode.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${sourceCode.variable}`}>
       <body>{children}</body>
     </html>
   );

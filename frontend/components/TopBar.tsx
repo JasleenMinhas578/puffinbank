@@ -11,8 +11,13 @@ export function DemoNotice() {
   return <span className="notice">Fictional demo, synthetic data</span>;
 }
 
-export function TopBar({ user }: { user?: User }) {
-  const links = !user ? [] : {
+export function BeakLine() {
+  return <div className="beakline" aria-hidden="true"><span /><span /><span /></div>;
+}
+
+// `plain` leaves the beak line off, for the landing page where the black hero follows directly.
+export function TopBar({ user, plain = false, links: pageLinks = [] }: { user?: User; plain?: boolean; links?: { href: string; label: string }[] }) {
+  const links = !user ? pageLinks : {
     customer: [{ href: "/accounts", label: "Accounts and transfers" }, { href: "/assistant", label: "Puffin assistant" }, { href: "/ask", label: "Policy questions" }],
     employee: [{ href: "/staff/fraud", label: "Fraud review" }, { href: "/staff/approvals", label: "Approvals" }, { href: "/ask", label: "Policy questions" }],
     admin: [{ href: "/staff/audit", label: "Audit log" }, { href: "/ask", label: "Policy questions" }],
@@ -20,7 +25,7 @@ export function TopBar({ user }: { user?: User }) {
   return (
     <header className="bar">
       <div className="bar__inner">
-        <Link href="/" className="wordmark">PuffinBank</Link>
+        <Link href="/" className="wordmark"><span className="beakline" aria-hidden="true"><span /><span /><span /></span>PuffinBank</Link>
         {links.length > 0 && <NavLinks links={links} />}
         <div className="bar__end">
           <DemoNotice />
@@ -34,6 +39,7 @@ export function TopBar({ user }: { user?: User }) {
           )}
         </div>
       </div>
+      {!plain && <BeakLine />}
     </header>
   );
 }

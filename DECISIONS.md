@@ -201,12 +201,12 @@ The "Say it" line is a sentence you can use in an interview.
 - **Why:** less code, no token in the browser, and loading and error states come from `loading.tsx` and `error.tsx`.
 - **Trade-off:** it ties the frontend to Next.js conventions, and each action is a server round trip.
 
-### Design direction: "Safety Paper"
-- **Chose:** a direction modelled on cheques: a pale green-tinted ground, a dark green top bar, Libre Franklin for text, Source Code Pro for account numbers, and signature blue for the primary action only. The amount is repeated in words before sending.
-- **Rejected:** "The Statement" (black on white with a running balance: clearer but generic) and the standard white-cards fintech dashboard.
-- **Why:** the amount-in-words line is a real safeguard against a slipped digit, not decoration, and it makes the product recognisable.
-- **Trade-off:** less familiar than a standard dashboard at first glance.
-- **Rule set:** Impeccable is the single source of design rules. Hallmark is not installed.
+### Design direction: "Puffin Plumage"
+- **Chose:** the bank wears its bird. Black fields and white working surfaces, with the beak's three colour bands (orange, yellow, slate) as the brand mark. Orange is the one accent for primary actions. Heavy friendly headings (Bricolage Grotesque) over a plain text face (Hanken Grotesk). All values live in `frontend/styles/tokens.css`.
+- **Rejected:** the first direction, "Safety Paper" (pale green, cheque-like, square corners). It was built and then replaced because it read as odd rather than memorable. Also rejected: the standard navy-and-blue fintech look, which is safe but indistinguishable.
+- **Why:** an interviewer remembers it, it comes from the product's own name, and black on white keeps dense tables easy to read.
+- **Trade-off:** yellow and slate appear in the beak mark, which stretches the brief's "one accent" rule. They are never used for actions or status, so the rule's purpose (one obvious thing to press) still holds.
+- **Say it:** "I replaced the first design after feedback. Because every colour and size was a token in one file, the whole app changed by editing that file and the landing page."
 
 ### Status never relies on color
 - **Chose:** every status has its own icon and word as well as a color, defined in one component.

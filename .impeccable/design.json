@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T22:26:08Z",
+  "title": "Design System: PuffinBank",
+  "extensions": {
+    "colorMeta": {
+      "black": {
+        "role": "neutral",
+        "displayName": "Back Black",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(27% 0.003 248)",
+          "oklch(39% 0.004 248)",
+          "oklch(51% 0.005 248)",
+          "oklch(63% 0.004 248)",
+          "oklch(75% 0.003 248)",
+          "oklch(86% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "on-black": {
+        "role": "neutral",
+        "displayName": "Front White (on black)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "on-black-muted": {
+        "role": "neutral",
+        "displayName": "Quiet White",
+        "canonical": "#c5cbd1",
+        "tonalRamp": [
+          "oklch(15% 0.003 248)",
+          "oklch(27% 0.005 248)",
+          "oklch(39% 0.008 248)",
+          "oklch(51% 0.010 248)",
+          "oklch(63% 0.009 248)",
+          "oklch(75% 0.007 248)",
+          "oklch(86% 0.005 248)",
+          "oklch(95% 0.003 248)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Sea Grey Ground",
+        "canonical": "#f3f5f6",
+        "tonalRamp": [
+          "oklch(15% 0.001 229)",
+          "oklch(27% 0.001 229)",
+          "oklch(39% 0.002 229)",
+          "oklch(51% 0.002 229)",
+          "oklch(63% 0.002 229)",
+          "oklch(75% 0.002 229)",
+          "oklch(86% 0.001 229)",
+          "oklch(95% 0.001 229)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Front White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Row Line",
+        "canonical": "#dde2e6",
+        "tonalRamp": [
+          "oklch(15% 0.002 242)",
+          "oklch(27% 0.004 242)",
+          "oklch(39% 0.005 242)",
+          "oklch(51% 0.007 242)",
+          "oklch(63% 0.007 242)",
+          "oklch(75% 0.005 242)",
+          "oklch(86% 0.003 242)",
+          "oklch(95% 0.002 242)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#7d8790",
+        "tonalRamp": [
+          "oklch(15% 0.005 245)",
+          "oklch(27% 0.009 245)",
+          "oklch(39% 0.013 245)",
+          "oklch(51% 0.017 245)",
+          "oklch(63% 0.015 245)",
+          "oklch(75% 0.012 245)",
+          "oklch(86% 0.008 245)",
+          "oklch(95% 0.005 245)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Back Black (ink)",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(27% 0.003 248)",
+          "oklch(39% 0.004 248)",
+          "oklch(51% 0.005 248)",
+          "oklch(63% 0.004 248)",
+          "oklch(75% 0.003 248)",
+          "oklch(86% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "#4d565e",
+        "tonalRamp": [
+          "oklch(15% 0.005 245)",
+          "oklch(27% 0.009 245)",
+          "oklch(39% 0.012 245)",
+          "oklch(51% 0.016 245)",
+          "oklch(63% 0.015 245)",
+          "oklch(75% 0.011 245)",
+          "oklch(86% 0.008 245)",
+          "oklch(95% 0.005 245)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Beak Orange",
+        "canonical": "#f2542d",
+        "tonalRamp": [
+          "oklch(15% 0.058 35)",
+          "oklch(27% 0.100 35)",
+          "oklch(39% 0.143 35)",
+          "oklch(51% 0.186 35)",
+          "oklch(63% 0.172 35)",
+          "oklch(75% 0.129 35)",
+          "oklch(86% 0.090 35)",
+          "oklch(95% 0.058 35)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Beak Orange, pressed in",
+        "canonical": "#e0431d",
+        "tonalRamp": [
+          "oklch(15% 0.058 34)",
+          "oklch(27% 0.100 34)",
+          "oklch(39% 0.143 34)",
+          "oklch(51% 0.185 34)",
+          "oklch(63% 0.171 34)",
+          "oklch(75% 0.129 34)",
+          "oklch(86% 0.090 34)",
+          "oklch(95% 0.058 34)"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "Back Black (on orange)",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(27% 0.003 248)",
+          "oklch(39% 0.004 248)",
+          "oklch(51% 0.005 248)",
+          "oklch(63% 0.004 248)",
+          "oklch(75% 0.003 248)",
+          "oklch(86% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "beak-yellow": {
+        "role": "secondary",
+        "displayName": "Beak Yellow",
+        "canonical": "#f6b93b",
+        "tonalRamp": [
+          "oklch(15% 0.044 81)",
+          "oklch(27% 0.076 81)",
+          "oklch(39% 0.108 81)",
+          "oklch(51% 0.141 81)",
+          "oklch(63% 0.130 81)",
+          "oklch(75% 0.097 81)",
+          "oklch(86% 0.068 81)",
+          "oklch(95% 0.044 81)"
+        ]
+      },
+      "beak-slate": {
+        "role": "tertiary",
+        "displayName": "Beak Slate",
+        "canonical": "#8fb1c9",
+        "tonalRamp": [
+          "oklch(15% 0.015 239)",
+          "oklch(27% 0.026 239)",
+          "oklch(39% 0.036 239)",
+          "oklch(51% 0.047 239)",
+          "oklch(63% 0.044 239)",
+          "oklch(75% 0.033 239)",
+          "oklch(86% 0.023 239)",
+          "oklch(95% 0.015 239)"
+        ]
+      },
+      "held": {
+        "role": "status",
+        "displayName": "Held Amber",
+        "canonical": "#7a4a00",
+        "tonalRamp": [
+          "oklch(15% 0.029 68)",
+          "oklch(27% 0.050 68)",
+          "oklch(39% 0.071 68)",
+          "oklch(51% 0.093 68)",
+          "oklch(63% 0.085 68)",
+          "oklch(75% 0.064 68)",
+          "oklch(86% 0.045 68)",
+          "oklch(95% 0.029 68)"
+        ]
+      },
+      "held-tint": {
+        "role": "status",
+        "displayName": "Held Tint",
+        "canonical": "#fdf3d9",
+        "tonalRamp": [
+          "oklch(15% 0.010 89)",
+          "oklch(27% 0.018 89)",
+          "oklch(39% 0.026 89)",
+          "oklch(51% 0.033 89)",
+          "oklch(63% 0.031 89)",
+          "oklch(75% 0.023 89)",
+          "oklch(86% 0.016 89)",
+          "oklch(95% 0.010 89)"
+        ]
+      },
+      "completed": {
+        "role": "status",
+        "displayName": "Completed Green",
+        "canonical": "#17663f",
+        "tonalRamp": [
+          "oklch(15% 0.028 157)",
+          "oklch(27% 0.049 157)",
+          "oklch(39% 0.070 157)",
+          "oklch(51% 0.091 157)",
+          "oklch(63% 0.084 157)",
+          "oklch(75% 0.063 157)",
+          "oklch(86% 0.044 157)",
+          "oklch(95% 0.028 157)"
+        ]
+      },
+      "rejected": {
+        "role": "status",
+        "displayName": "Rejected Red",
+        "canonical": "#a5281f",
+        "tonalRamp": [
+          "oklch(15% 0.047 29)",
+          "oklch(27% 0.082 29)",
+          "oklch(39% 0.117 29)",
+          "oklch(51% 0.151 29)",
+          "oklch(63% 0.140 29)",
+          "oklch(75% 0.105 29)",
+          "oklch(86% 0.073 29)",
+          "oklch(95% 0.047 29)"
+        ]
+      },
+      "rejected-tint": {
+        "role": "status",
+        "displayName": "Rejected Tint",
+        "canonical": "#fbebe8",
+        "tonalRamp": [
+          "oklch(15% 0.005 30)",
+          "oklch(27% 0.009 30)",
+          "oklch(39% 0.013 30)",
+          "oklch(51% 0.017 30)",
+          "oklch(63% 0.015 30)",
+          "oklch(75% 0.012 30)",
+          "oklch(86% 0.008 30)",
+          "oklch(95% 0.005 30)"
+        ]
+      },
+      "frozen": {
+        "role": "status",
+        "displayName": "Frozen Blue",
+        "canonical": "#2f5673",
+        "tonalRamp": [
+          "oklch(15% 0.019 242)",
+          "oklch(27% 0.033 242)",
+          "oklch(39% 0.047 242)",
+          "oklch(51% 0.061 242)",
+          "oklch(63% 0.056 242)",
+          "oklch(75% 0.042 242)",
+          "oklch(86% 0.029 242)",
+          "oklch(95% 0.019 242)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing page headline only, white on black."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per page: the page's name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and the heading inside a form panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table data and running text, with tabular figures."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button text; input text at weight 400."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headers on black, and the demo notice."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "Status labels, hints, field labels and error text."
+      },
+      "amount": {
+        "displayName": "Amount",
+        "purpose": "The figure typed into the amount box."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Account numbers, card endings and transfer references."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "duration",
+        "value": "160ms",
+        "purpose": "State changes: hover, focus, border and colour shifts."
+      },
+      {
+        "name": "duration-enter",
+        "value": "700ms",
+        "purpose": "The one entrance: the three beak bands sliding in on the landing page, staggered 90ms apart."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing curve for every transition and the entrance."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "All motion is off when the visitor asks for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one orange pill per form or decision. Its label says what happens.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Send $250.00</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-height); padding: var(--space-2) var(--space-5); font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--weight-bold); border-radius: var(--radius-pill); cursor: pointer; transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; } .ds-btn-primary { background: var(--color-accent); color: var(--color-on-accent); border: 1px solid var(--color-accent); } .ds-btn-primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "The second choice in a pair, retry actions and example questions.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Reject transfer</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-height); padding: var(--space-2) var(--space-5); font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--weight-bold); border-radius: var(--radius-pill); cursor: pointer; transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; } .ds-btn-quiet { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-rule-strong); font-size: var(--text-base); min-height: 2.25rem; padding: var(--space-1) var(--space-3); } .ds-btn-quiet:hover { border-color: var(--color-ink); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled field with a hint below. Account numbers are set in the mono face.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-to\">To account number</label><input id=\"ds-to\" class=\"ds-input ds-input--mono\" value=\"PB10000233\"><p class=\"ds-hint\">Starts with PB, for example PB10000233.</p></div>",
+      "css": ".ds-field { font-family: var(--font-sans); color: var(--color-ink); width: 20rem; } .ds-field label { display: block; font-size: var(--text-sm); font-weight: var(--weight-semibold); margin-bottom: var(--space-1); } .ds-input { width: 100%; min-height: var(--control-height); padding: var(--space-2) var(--space-3); font-family: var(--font-sans); font-size: var(--text-md); color: var(--color-ink); background: var(--color-field); border: 1px solid var(--color-rule-strong); border-radius: var(--radius); transition: border-color var(--duration) var(--ease); } .ds-input:hover { border-color: var(--color-ink); } .ds-input:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 0; border-color: var(--color-ink); } .ds-input--mono { font-family: var(--font-mono); } .ds-hint { font-size: var(--text-sm); color: var(--color-ink-muted); margin: var(--space-1) 0 0; }"
+    },
+    {
+      "name": "Amount Box",
+      "kind": "input",
+      "refersTo": "input-amount",
+      "description": "The cheque's boxed figure, with the same amount written out in words on the line below.",
+      "html": "<div class=\"ds-amount\"><label for=\"ds-amt\">Amount in dollars</label><input id=\"ds-amt\" class=\"ds-amount__input\" inputmode=\"decimal\" value=\"250.00\"><p class=\"ds-amount__words\">Two hundred fifty and 00/100 dollars</p><p class=\"ds-amount__hint\">Balance after this transfer: $5,964.55</p></div>",
+      "css": ".ds-amount { font-family: var(--font-sans); color: var(--color-ink); width: 20rem; font-variant-numeric: tabular-nums; } .ds-amount label { display: block; font-size: var(--text-sm); font-weight: var(--weight-semibold); margin-bottom: var(--space-1); } .ds-amount__input { width: 100%; min-height: var(--control-height); padding: var(--space-2) var(--space-3); font-family: var(--font-sans); font-size: var(--text-amount); font-weight: var(--weight-semibold); text-align: right; color: var(--color-ink); background: var(--color-field); border: 2px solid var(--color-ink); border-radius: var(--radius); font-variant-numeric: tabular-nums; } .ds-amount__input:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 0; } .ds-amount__words { min-height: 2.5rem; margin: 0; padding: var(--space-2) 0; border-bottom: var(--border); font-size: var(--text-sm); color: var(--color-ink-muted); } .ds-amount__hint { font-size: var(--text-sm); color: var(--color-ink-muted); margin: var(--space-1) 0 0; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "The black bar on every page: wordmark with its small beak, page links, the demo notice, and the beak line beneath.",
+      "html": "<header class=\"ds-bar\"><div class=\"ds-bar__inner\"><a href=\"#\" class=\"ds-wordmark\"><span class=\"ds-beak-mark\" aria-hidden=\"true\"><span></span><span></span><span></span></span>PuffinBank</a><ul class=\"ds-nav\"><li><a href=\"#\" aria-current=\"page\">Accounts and transfers</a></li><li><a href=\"#\">Puffin assistant</a></li><li><a href=\"#\">Policy questions</a></li></ul><span class=\"ds-notice\">Fictional demo, synthetic data</span></div><div class=\"ds-beakline\" aria-hidden=\"true\"><span></span><span></span><span></span></div></header>",
+      "css": ".ds-bar { background: var(--color-black); color: var(--color-on-black); font-family: var(--font-sans); font-size: var(--text-base); } .ds-bar__inner { min-height: var(--bar-height); padding: var(--space-2) var(--space-6); display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-6); } .ds-wordmark { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: -0.02em; color: inherit; text-decoration: none; } .ds-beak-mark { display: flex; flex-direction: column; width: 1.5rem; height: 0.875rem; border-radius: 2px; overflow: hidden; clip-path: polygon(0 0, 100% 50%, 0 100%); } .ds-beakline { display: flex; height: 6px; } .ds-beak-mark span:nth-child(1), .ds-beakline span:nth-child(1) { flex: 5; background: var(--color-accent); } .ds-beak-mark span:nth-child(2), .ds-beakline span:nth-child(2) { flex: 3; background: var(--color-beak-yellow); } .ds-beak-mark span:nth-child(3), .ds-beakline span:nth-child(3) { flex: 2; background: var(--color-beak-slate); } .ds-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; } .ds-nav a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); text-decoration: none; font-weight: var(--weight-medium); color: var(--color-on-black-muted); transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease); } .ds-nav a:hover { color: var(--color-on-black); } .ds-nav a[aria-current=\"page\"] { background: var(--color-on-black); color: var(--color-black); font-weight: var(--weight-bold); } .ds-bar a:focus-visible { outline: 3px solid var(--color-on-black); outline-offset: 2px; } .ds-notice { margin-left: auto; font-size: var(--text-xs); border: 1px solid var(--color-on-black-muted); border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); white-space: nowrap; }"
+    },
+    {
+      "name": "Status Labels",
+      "kind": "chip",
+      "refersTo": "status-label",
+      "description": "Icon plus word plus colour. The only way status is shown.",
+      "html": "<div class=\"ds-status-row\"><span class=\"ds-status ds-status--held\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\"/><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\"/></svg>Held for review</span><span class=\"ds-status ds-status--completed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Completed</span><span class=\"ds-status ds-status--rejected\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>Rejected</span><span class=\"ds-status ds-status--pending\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>Pending</span></div>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; } .ds-status svg { flex: none; } .ds-status--held { color: var(--color-held); } .ds-status--completed { color: var(--color-completed); } .ds-status--rejected { color: var(--color-rejected); } .ds-status--pending { color: var(--color-pending); } .ds-status-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "table-head",
+      "description": "Black head over white rows in one outlined frame. Money is right-aligned; held and rejected rows are tinted.",
+      "html": "<div class=\"ds-tablewrap\"><table class=\"ds-table\"><thead><tr><th scope=\"col\">Date</th><th scope=\"col\">To or from</th><th scope=\"col\">Status</th><th scope=\"col\" class=\"ds-num\">Amount</th></tr></thead><tbody><tr><td>Dec 28, 2:14 PM</td><td>From <span class=\"ds-mono\">PB10000187</span></td><td><span class=\"ds-status ds-status--completed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Completed</span></td><td class=\"ds-num ds-money-in\">+$120.00</td></tr><tr data-status=\"held\"><td>Dec 27, 9:02 AM</td><td>To <span class=\"ds-mono\">PB10000233</span></td><td><span class=\"ds-status ds-status--held\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\"/><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\"/></svg>Held for review</span></td><td class=\"ds-num\">−$4,800.00</td></tr><tr data-status=\"rejected\"><td>Dec 26, 4:40 PM</td><td>To <span class=\"ds-mono\">PB10000301</span></td><td><span class=\"ds-status ds-status--rejected\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>Rejected</span></td><td class=\"ds-num\">−$45.99</td></tr></tbody></table></div>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; } .ds-status svg { flex: none; } .ds-status--held { color: var(--color-held); } .ds-status--completed { color: var(--color-completed); } .ds-status--rejected { color: var(--color-rejected); } .ds-status--pending { color: var(--color-pending); } .ds-tablewrap { overflow-x: auto; background: var(--color-surface); border: var(--border-strong); border-radius: var(--radius-large); font-family: var(--font-sans); font-size: var(--text-base); color: var(--color-ink); font-variant-numeric: tabular-nums; } .ds-table { width: 100%; border-collapse: collapse; } .ds-table thead th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); background: var(--color-black); color: var(--color-on-black); padding: var(--space-3) var(--space-4); white-space: nowrap; } .ds-table td { padding: var(--space-3) var(--space-4); border-bottom: var(--border); vertical-align: top; white-space: nowrap; } .ds-table tbody tr:last-child td { border-bottom: 0; } .ds-table .ds-num { text-align: right; } .ds-mono { font-family: var(--font-mono); font-size: var(--text-sm); } .ds-money-in { color: var(--color-completed); } .ds-table tr[data-status=\"held\"] td { background: var(--color-held-tint); } .ds-table tr[data-status=\"rejected\"] td { background: var(--color-rejected-tint); } .ds-table tr[data-status=\"rejected\"] .ds-num { text-decoration: line-through; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "Form Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "One white, black-outlined frame holding one form. Never nested.",
+      "html": "<div class=\"ds-panel\"><h2>Send money</h2><p>One form per panel, with a full-width primary button at the foot.</p></div>",
+      "css": ".ds-panel { background: var(--color-surface); border: var(--border-strong); border-radius: var(--radius-large); padding: var(--space-5); width: 22rem; font-family: var(--font-sans); font-size: var(--text-base); color: var(--color-ink); } .ds-panel h2 { margin: 0 0 var(--space-4); font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--leading-tight); letter-spacing: -0.01em; } .ds-panel p { margin: 0; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "Messages",
+      "kind": "custom",
+      "refersTo": "message-held",
+      "description": "The result of an action, shown under the button that caused it: icon, sentence, status colour.",
+      "html": "<div class=\"ds-messages\"><p class=\"ds-message ds-message--held\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\"/><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\"/></svg><span>This transfer is held for review. No money has moved.</span></p><p class=\"ds-message ds-message--error\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg><span>PuffinBank’s server did not answer. Nothing was changed and no money moved.</span></p></div>",
+      "css": ".ds-messages { display: grid; gap: var(--space-3); max-width: 28rem; font-family: var(--font-sans); font-size: var(--text-base); } .ds-message { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; padding: var(--space-3) var(--space-4); border: 1.5px solid; border-radius: var(--radius); } .ds-message svg { flex: none; margin-top: 2px; } .ds-message--held { color: var(--color-held); border-color: var(--color-held); background: var(--color-held-tint); } .ds-message--error { color: var(--color-error); border-color: var(--color-error); background: var(--color-error-tint); }"
+    },
+    {
+      "name": "Beak Bands",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Landing page only: three slanted colour bands on black, each a link naming one AI feature.",
+      "html": "<div class=\"ds-hero\"><ul class=\"ds-beak\"><li><a href=\"#\"><div><strong>Fraud check</strong><span>Scores every transfer before money moves.</span></div></a></li><li><a href=\"#\"><div><strong>Policy answers</strong><span>Replies from the bank’s documents, with the source.</span></div></a></li><li><a href=\"#\"><div><strong>Assistant</strong><span>Acts for a customer, never beyond them.</span></div></a></li></ul></div>",
+      "css": ".ds-hero { background: var(--color-black); padding: var(--space-5) 0 var(--space-5) var(--space-5); overflow: hidden; font-family: var(--font-sans); } .ds-beak { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); } .ds-beak a { display: flex; flex-direction: column; justify-content: center; padding: var(--space-4) var(--space-5) var(--space-4) 22%; color: var(--color-black); text-decoration: none; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); animation: ds-beak-in var(--duration-enter) var(--ease) both; } .ds-beak li:nth-child(1) a { background: var(--color-accent); } .ds-beak li:nth-child(2) a { background: var(--color-beak-yellow); margin-left: 7%; animation-delay: 90ms; } .ds-beak li:nth-child(3) a { background: var(--color-beak-slate); margin-left: 14%; animation-delay: 180ms; } .ds-beak a > div { transition: transform var(--duration) var(--ease); } .ds-beak a:hover > div, .ds-beak a:focus-visible > div { transform: translateX(var(--space-3)); } .ds-beak a:focus-visible { outline: 3px solid var(--color-on-black); outline-offset: -6px; } .ds-beak strong { display: block; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-heavy); letter-spacing: -0.02em; line-height: var(--leading-tight); } .ds-beak span { display: block; font-size: var(--text-base); font-weight: var(--weight-medium); margin-top: var(--space-1); } @keyframes ds-beak-in { from { transform: translateX(18%); } } @media (prefers-reduced-motion: reduce) { .ds-beak a, .ds-beak a > div { animation: none; transition: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bank Wears Its Bird",
+    "overview": "PuffinBank takes its whole look from a puffin. The bird has a blue-black back, a white front, and a beak with three colour bands. The app does the same: black fields hold the top bar, the landing hero and every table head; white surfaces hold the rows, forms and conversations people work in; and the beak's orange, yellow and slate are the only bright colours. The page behind everything is a pale sea grey, so the white working surfaces stand out without any shadow.\n\nThe signed-in app is a tool for reading dense data all day: tables first, one form beside them, plain words on every button. The landing page is louder, with a very large headline on black and a beak-shaped wedge of three bands entering from the right, but it is built from the same parts. The system refuses the navy-and-blue fintech page with a screenshot hero. It also has no gradients, no glass or glow, no decorative blobs, no cards inside cards, and no emoji used as icons.\n\nMotion is small. State changes take 160ms. One longer entrance (700ms) exists, for the three beak bands on the landing page, and it plays once. All motion is switched off when the visitor asks for reduced motion.",
+    "keyCharacteristics": [
+      "Black fields and white working surfaces, on a pale grey page.",
+      "Orange is the one accent, and it means \"this is the main action\".",
+      "A three-band beak mark (orange, yellow, slate) is the brand.",
+      "Heavy, friendly headings over plain, very readable text with lined-up digits.",
+      "Pills for anything you press; gently rounded boxes for anything you read or fill in.",
+      "Flat. No shadows anywhere. Lines and tone do the work.",
+      "Status is always an icon, a word and a colour together."
+    ],
+    "rules": [
+      {
+        "name": "The One Beak Rule",
+        "body": "Orange is the only accent on a control, and only the primary action gets it. Yellow and slate are never used on controls, text or status. They appear only in the three-band beak mark and in the landing page's feature bands and markers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Back, White Front Rule",
+        "body": "Black is for fields that frame (top bar, hero, table heads, closing band). White is for surfaces people work on. Do not put a form or a data row on black, and do not tint a working surface any colour except a status tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The One File Rule",
+        "body": "Every colour, size and space is a named token in `frontend/styles/tokens.css`. A new value is added there first, then used by name.",
+        "section": "colors"
+      },
+      {
+        "name": "The Money Column Rule",
+        "body": "Money is right-aligned, in tabular figures, with a dollar sign and always two decimals. Money leaving is marked with a real minus sign; money arriving is marked with a plus sign and Completed Green. A rejected amount is struck through in Quiet Ink. Tabular figures are switched on for the whole page, so every column of digits lines up.",
+        "section": "typography"
+      },
+      {
+        "name": "The Unmistakable Characters Rule",
+        "body": "Account numbers, card endings and references are always set in the mono face. Nothing else is.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Headings, column headers, labels and buttons are written in sentence case. There is no uppercase or letter-spaced label style in this system.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "Nothing casts a shadow, at rest or on hover. If something needs to stand out, give it the black outline, a black field, or more space.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Card Deep Rule",
+        "body": "A framed white surface never sits inside another framed white surface. A page is not wrapped in a card by default; tables and forms are the only frames.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every colour, size and space from `frontend/styles/tokens.css`, and add a token there before using a new value.",
+      "Do use Beak Orange (#f2542d) for the primary action, with Back Black text on it.",
+      "Do show status as icon plus word plus colour, through the shared status label.",
+      "Do write button text that says what happens, with the amount when there is one (\"Send $250.00\", \"Approve transfer\", \"Load the page again\").",
+      "Do right-align money in tabular figures with two decimals, mark money out with a real minus sign, and money in with a plus sign.",
+      "Do set account numbers, card endings and references in Source Code Pro.",
+      "Do put tabular data in a table with a black head, inside one white frame with a 1.5px black outline and 0.875rem corners.",
+      "Do make anything pressable a pill, and keep controls 2.75rem tall (2.25rem inside table rows).",
+      "Do give every page real loading, empty and error states in plain, specific words.",
+      "Do keep text contrast at WCAG 2.2 AA and show the 3px focus outline on every control (black on light, white on black).",
+      "Do keep the \"Fictional demo, synthetic data\" notice visible in the top bar."
+    ],
+    "donts": [
+      "Don't use gradients, glass, blur, glow, shadows or decorative blobs.",
+      "Don't nest a framed surface inside another, or wrap a whole page in a card.",
+      "Don't use emoji as icons, or mix in a second icon set.",
+      "Don't use Beak Yellow (#f6b93b) or Beak Slate (#8fb1c9) outside the three-band beak mark and the landing page's feature bands and markers.",
+      "Don't use orange for links, headings, status or decoration inside the app; it marks the primary action.",
+      "Don't put white text on orange.",
+      "Don't show status by colour alone.",
+      "Don't label a button \"Submit\", \"OK\" or \"Confirm\".",
+      "Don't add motion beyond 160ms state changes and the one landing entrance, and never ignore a reduced-motion setting.",
+      "Don't hard-code a colour, font size or spacing value in a component or page."
+    ]
+  }
+}
