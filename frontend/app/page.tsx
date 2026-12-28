@@ -19,15 +19,15 @@ const FEATURES: { name: string; does: string; safeguard: string; status: StatusN
   },
   {
     name: "Policy chatbot",
-    does: "Answers questions about fees, limits and disputes from the bank's own documents.",
+    does: "Answers questions about fees, limits and disputes by searching the bank's own documents two ways: by meaning and by exact words.",
     safeguard: "It cites the document for each claim and says so when the answer is not there.",
-    status: "planned",
+    status: "live",
   },
   {
     name: "Assistant",
-    does: "Carries out requests such as freezing a card or opening a dispute.",
-    safeguard: "It has only that customer's permissions, risky actions wait for a person, and every action is logged.",
-    status: "planned",
+    does: "Carries out requests in a chat: checks balances, lists transactions, freezes a card, opens a dispute.",
+    safeguard: "It has only that customer's permissions, it cannot send money, unfreezing a card waits for an employee, and every action is logged.",
+    status: "live",
   },
 ];
 
@@ -36,8 +36,10 @@ const STACK = [
   { job: "Server", tool: "Python and FastAPI", why: "One language for the API, the model and the assistant" },
   { job: "Database", tool: "Postgres with pgvector, on Neon", why: "One database for accounts, document search and logs" },
   { job: "Login", tool: "Signed tokens and hashed passwords", why: "Standard and easy to explain" },
-  { job: "Fraud model", tool: "scikit-learn gradient boosting", why: "Small enough to run inside a serverless function" },
-  { job: "Language models", tool: "Google Gemini and Groq", why: "Two providers, so one can cover for the other" },
+  { job: "Document search", tool: "Hybrid search: pgvector and Postgres full-text", why: "Meaning finds reworded questions, keywords find exact terms" },
+  { job: "Fraud check", tool: "Interim rules now, scikit-learn model next", why: "Both sit behind one function, so swapping is a small change" },
+  { job: "Language models", tool: "Groq and Google Gemini", why: "Two providers, so one can cover for the other" },
+  { job: "Assistant", tool: "A hand-written tool-calling loop", why: "Six steps at most, and every limit is enforced in code" },
   { job: "Hosting and tests", tool: "Vercel, pytest and GitHub Actions", why: "All on free plans" },
 ];
 
@@ -95,6 +97,16 @@ export default function LandingPage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="section" aria-labelledby="search-title">
+          <h2 id="search-title">How a policy question gets answered</h2>
+          <ol className="steps" aria-labelledby="search-title" style={{ maxWidth: "44rem" }}>
+            <li><div><strong>Search by meaning.</strong>The question is turned into numbers and compared with every policy section, so &ldquo;blocked card&rdquo; finds the section on frozen cards.</div></li>
+            <li><div><strong>Search by exact words.</strong>A keyword search runs over the same sections, so terms such as &ldquo;60 days&rdquo; or a fee name are not missed.</div></li>
+            <li><div><strong>Merge the two rankings.</strong>Sections that rank well in either search rise to the top. The best five go to the model.</div></li>
+            <li><div><strong>Answer from those sections only.</strong>The reply names its source. If the sections do not hold the answer, it says so instead of guessing.</div></li>
+          </ol>
         </section>
 
         <section className="section" aria-labelledby="stack-title">

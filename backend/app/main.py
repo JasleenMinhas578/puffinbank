@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import AppError, app_error_handler
-from app.routers import accounts, auth, fraud, transfers
+from app.routers import accounts, assistant, auth, fraud, transfers
 
 app = FastAPI(
     title="PuffinBank API",
@@ -29,6 +29,7 @@ app.include_router(auth.router, tags=["auth"])
 app.include_router(accounts.router, tags=["banking"])
 app.include_router(transfers.router, tags=["banking"])
 app.include_router(fraud.router, tags=["fraud"])
+app.include_router(assistant.router)
 
 
 @app.get("/health", tags=["meta"])

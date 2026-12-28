@@ -156,3 +156,19 @@ p { max-width: 70ch; }
 .button--small { min-height: 2.25rem; padding: var(--space-1) var(--space-3); font-size: var(--text-base); }
 .reasons { margin: 0; padding-left: var(--space-4); }
 .reasons li + li { margin-top: var(--space-1); }
+
+/* Conversations (assistant and policy questions) ------------------------------------------ */
+.talk { display: grid; gap: var(--space-3); }
+.talk__log { background: var(--color-surface); border: var(--border); min-height: 14rem; max-height: 60dvh; overflow-y: auto; }
+.turns { margin: 0; }
+.turn { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border); }
+.turn:last-child { border-bottom: 0; }
+.turn dt { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-ink-muted); }
+.turn[data-who="Puffin"] dt { color: var(--color-ink); }
+.turn dd { margin: 0; }
+.turn dd p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn__notes { list-style: none; padding: 0; margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-muted); }
+.examples { list-style: none; padding: 0; margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.talk__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); align-items: end; }
+.talk__label { grid-column: 1 / -1; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.talk__form textarea { resize: vertical; }

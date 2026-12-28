@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: "Staff home" };
 const WORK = {
   employee: [
     { name: "Fraud review queue", what: "Transfers held by the fraud check, with the risk score and reasons, to approve or reject.", href: "/staff/fraud" },
-    { name: "Approval queue", what: "Actions the assistant has requested for a customer that need a person to decide.", href: null },
+    { name: "Approval queue", what: "Actions the assistant has requested for a customer that need a person to decide.", href: "/staff/approvals" },
   ],
   admin: [
-    { name: "Audit log", what: "Who did what, when, and whether it came through the assistant.", href: null },
+    { name: "Audit log", what: "Who did what, when, and whether it came through the assistant.", href: "/staff/audit" },
   ],
 } as const;
 
@@ -33,9 +33,9 @@ export default async function StaffPage() {
           <tbody>
             {rows.map((row) => (
               <tr key={row.name}>
-                <td className="strong nowrap">{row.href ? <Link href={row.href}>{row.name}</Link> : row.name}</td>
+                <td className="strong nowrap"><Link href={row.href}>{row.name}</Link></td>
                 <td>{row.what}</td>
-                <td><StatusLabel status={row.href ? "live" : "planned"} /></td>
+                <td><StatusLabel status="live" /></td>
               </tr>
             ))}
           </tbody>

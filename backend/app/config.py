@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # Where the Next.js app is served from, for CORS.
     frontend_origin: str = "http://localhost:3000"
     token_minutes: int = 60 * 8
+    # Model providers. Empty means that provider is skipped.
+    gemini_api_key: str = ""
+    groq_api_key: str = ""
 
 
 @lru_cache

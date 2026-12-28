@@ -13,9 +13,9 @@ export function DemoNotice() {
 
 export function TopBar({ user }: { user?: User }) {
   const links = !user ? [] : {
-    customer: [{ href: "/accounts", label: "Accounts and transfers" }],
-    employee: [{ href: "/staff/fraud", label: "Fraud review" }, { href: "/staff", label: "Staff home" }],
-    admin: [{ href: "/staff", label: "Staff home" }],
+    customer: [{ href: "/accounts", label: "Accounts and transfers" }, { href: "/assistant", label: "Puffin assistant" }, { href: "/ask", label: "Policy questions" }],
+    employee: [{ href: "/staff/fraud", label: "Fraud review" }, { href: "/staff/approvals", label: "Approvals" }, { href: "/ask", label: "Policy questions" }],
+    admin: [{ href: "/staff/audit", label: "Audit log" }, { href: "/ask", label: "Policy questions" }],
   }[user.role];
   return (
     <header className="bar">

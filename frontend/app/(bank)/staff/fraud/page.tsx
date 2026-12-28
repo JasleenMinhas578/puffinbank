@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { decideAlert } from "@/lib/actions";
 import { api } from "@/lib/api";
 import { formatCents, formatDateTime, reference } from "@/lib/money";
 import { requireUser } from "@/lib/session";
@@ -51,7 +52,11 @@ export default async function FraudReviewPage() {
                       {alert.reasons.map((reason) => <li key={reason}>{reason}</li>)}
                     </ul>
                   </td>
-                  <td><DecisionButtons alertId={alert.id} amount={formatCents(alert.amount_cents)} /></td>
+                  <td><DecisionButtons
+                      action={decideAlert} id={alert.id}
+                      approveLabel="Approve transfer" rejectLabel="Reject transfer"
+                      subject={formatCents(alert.amount_cents)}
+                    /></td>
                 </tr>
               ))}
             </tbody>

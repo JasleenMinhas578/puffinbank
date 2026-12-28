@@ -35,7 +35,7 @@ from app.security import CurrentUser, create_token, hash_password  # noqa: E402
 from scripts.migrate import migrate  # noqa: E402
 
 TABLES = (
-    "llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
+    "policy_chunks, llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
     "transactions, cards, accounts, users"
 )
 # Hashing is slow on purpose, so hash the test password once.
@@ -82,6 +82,12 @@ class Bank:
             "INSERT INTO accounts (user_id, account_number, balance_cents, status) "
             "VALUES (%s, %s, %s, %s) RETURNING id, account_number",
             (owner.id, f"PBTEST{self._n:04d}", balance_cents, status),
+        ).fetchone()
+
+    def card(self, account: dict, last4="4321", status="active") -> dict:
+        return self.conn.execute(
+            "INSERT INTO cards (account_id, last4, status) VALUES (%s, %s, %s) RETURNING id, last4, status",
+            (account["id"], last4, status),
         ).fetchone()
 
     def balance(self, account: dict) -> int:

@@ -60,7 +60,7 @@ The "Say it" line is a sentence you can use in an interview.
 - **Why:** two fixed kinds with no extra attributes do not need their own table.
 - **Trade-off:** adding a third kind means a migration, and the two kinds behave identically for now (no interest, no transfer limits).
 
-### `policy_chunks` is created in slice 3, not slice 1
+### `policy_chunks` was created in slice 3, not slice 1
 - **Chose:** nine tables now, the vector table later.
 - **Why:** the vector column's size must match the embedding model, which is chosen in slice 3.
 - **Trade-off:** one more migration file.
@@ -98,6 +98,82 @@ The "Say it" line is a sentence you can use in an interview.
 - **Chose:** when an employee approves a held transfer, lock the alert row, lock both accounts, re-check the balance, then move the money.
 - **Why:** the balance may have changed while the transfer waited, and two employees may click at once. A second decision gets a 409.
 - **Trade-off:** an approval can fail with "not enough money", and the employee then has to reject it.
+
+## Policy chatbot
+
+### Hybrid search: vectors and keywords together
+- **Chose:** two searches over the same `policy_chunks` table, pgvector cosine similarity and Postgres full-text search, merged with reciprocal rank fusion (each result scores 1/(60 + rank) per list).
+- **Rejected:** vector search alone (misses exact terms such as a fee name or "60 days"); keyword search alone (misses reworded questions such as "blocked card" for "frozen card"); a separate vector database (a second system to run for 35 rows).
+- **Why:** each search covers the other's blind spot, and rank fusion needs no score scaling or tuning.
+- **Trade-off:** two queries per question, and the keyword side is English-only.
+- **Say it:** "Vectors find meaning, keywords find exact terms, and I merge the two rankings rather than the scores because the scores are not comparable."
+
+### One chunk per policy section
+- **Chose:** each `## Section` of a policy file is one chunk, with the document title and section name embedded alongside the text.
+- **Rejected:** fixed-size chunks with overlap.
+- **Why:** the documents are short and each section states one rule, so the chunk and the citation are the same thing.
+- **Trade-off:** this would not suit long, unstructured documents.
+
+### Answers must cite a retrieved section, or refuse
+- **Chose:** the model returns JSON with an answer and source numbers. Code keeps only sources that were really retrieved. No valid source means the reply is "I don't have that in the policy documents."
+- **Why:** the refusal is enforced in code, not left to the model's judgement.
+- **Trade-off:** a correct answer with a malformed citation is thrown away.
+- **Say it:** "The model cannot cite something I did not hand it, because I check the citation against the retrieved list."
+
+### Embeddings from an API, 768 dimensions
+- **Chose:** Gemini `gemini-embedding-001`, asked for 768 dimensions.
+- **Rejected:** a local embedding model, which would not fit an 8 GB laptop or a serverless function.
+- **Trade-off:** changing the embedding model means re-embedding every chunk, and the column size is fixed in the schema.
+
+## Assistant
+
+### A hand-written loop, not a framework
+- **Chose:** about 150 lines: send the message and tool list, run any tool the model asks for, send the result back, stop after six steps.
+- **Rejected:** LangChain or a similar framework.
+- **Why:** every safety rule sits in code I can point to and test.
+- **Say it:** "The model only ever asks. My code decides."
+
+### Tools call the same service functions as the API
+- **Chose:** each tool calls a service function with the logged-in customer's identity.
+- **Why:** the assistant inherits every role and ownership check for free and cannot do more than the customer could. This is how the "confused deputy" problem is avoided: the assistant has no powers of its own to be tricked into misusing.
+- **Trade-off:** the assistant cannot do anything helpful that the API does not already allow.
+
+### No tool for sending money
+- **Chose:** leave transfers to the form, as the brief's tool list does.
+- **Why:** prompt injection cannot trigger an action that has no code path. Tests include a model that invents a `create_transfer` tool; nothing runs.
+- **Trade-off:** a customer cannot pay someone by chat.
+
+### Unfreezing needs a person
+- **Chose:** freezing happens at once (it only reduces what a card can do). Unfreezing creates a `pending_approvals` row that an employee decides.
+- **Why:** if someone has taken over a login, the worst they can do through the assistant is ask.
+
+### Replies are checked for invented figures
+- **Chose:** every dollar amount and account number in a reply must appear in a tool result or in the customer's own message. Otherwise the reply is rejected, the model is told why, and after six steps the customer gets a plain failure message.
+- **Why:** in testing, the fallback model answered "What are my balances?" with made-up balances without calling the tool. A prompt rule did not stop it; a code check does.
+- **Trade-off:** a correct reply that computes a new figure (a sum of two balances) is also rejected.
+- **Say it:** "I found a hallucinated balance in manual testing, wrote a failing test for it, and fixed it with a deterministic check rather than a stronger prompt."
+
+### Conversation history is plain text only
+- **Chose:** earlier turns are passed as user and assistant text. System turns and tool calls from the client are dropped.
+- **Why:** the browser holds the history, so it must not be able to inject instructions or fake tool results.
+
+## Model gateway
+
+### One gateway, one request format, one fallback
+- **Chose:** every model call goes through `services/llm.py`, which speaks the OpenAI-style chat format that both Gemini and Groq accept, tries the primary with a 15-second timeout, falls back once, and records every call (provider, model, tokens, latency, estimated cost, success or the failure code) in `llm_calls`.
+- **Rejected:** each feature calling a provider's SDK directly.
+- **Why:** changing a provider or model is a one-line change, and the log shows the real failure rate.
+- **Trade-off:** provider-specific features are out of reach.
+
+### Which model is primary was decided from the log
+- **Chose:** Gemini `gemini-3.5-flash-lite` first, Groq `openai/gpt-oss-120b` second.
+- **Why:** on 28 December 2026 the first choice, `gemini-flash-latest`, ran out of free quota within an hour, and Groq's free plan allowed 100 requests a day per model. The call log showed both.
+- **Trade-off:** free plans can change without notice. The names live in one list.
+
+### Evaluations check the database, not the wording
+- **Chose:** each assistant scenario sends a message to the real model and then asserts on state: is the card frozen, did any money move, does an approval exist.
+- **Why:** wording varies between runs, and state is what matters for safety.
+- **Trade-off:** the scenarios are few (11 and 16), so they show the limits hold rather than measure quality precisely.
 
 ## Login
 

@@ -20,3 +20,22 @@ class TransferRequest(BaseModel):
 
 class DecisionRequest(BaseModel):
     decision: str = Field(pattern="^(approve|reject)$")
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
+
+class AgentTurn(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(max_length=4000)
+
+
+class AgentRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    history: list[AgentTurn] = Field(default_factory=list, max_length=12)
+
+
+class DisputeRequest(BaseModel):
+    transaction_id: UUID
+    reason: str = Field(min_length=5, max_length=500)

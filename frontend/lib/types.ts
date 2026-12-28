@@ -47,3 +47,28 @@ export type FraudAlert = {
   from_customer_name: string;
   to_account_number: string;
 };
+
+export type AgentReply = { reply: string; actions: { tool: string; ok: boolean }[] };
+export type PolicyAnswer = { answer: string; sources: { doc_title: string; section: string }[] };
+
+export type Approval = {
+  id: string;
+  action: string;
+  payload: { card_id: string; last4: string; account_number: string };
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  requested_for_name: string;
+  via_agent: boolean | null;
+};
+
+export type AuditEntry = {
+  id: string;
+  created_at: string;
+  actor_name: string | null;
+  actor_role: string;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  via_agent: boolean;
+  detail: Record<string, unknown>;
+};
