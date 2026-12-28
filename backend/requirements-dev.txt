@@ -1,0 +1,5 @@
+# Local development and tests only. Never deployed.
+-r requirements.txt
+uvicorn>=0.32
+pytest>=8
+httpx>=0.27

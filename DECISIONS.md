@@ -1,0 +1,150 @@
+# Decisions
+
+One entry per decision: what was chosen, what was rejected, why, and the trade-off.
+The "Say it" line is a sentence you can use in an interview.
+
+## Architecture
+
+### One backend with modules, not microservices
+- **Chose:** a single FastAPI app split into routers (HTTP) and services (rules).
+- **Rejected:** separate services for banking, fraud and the agent.
+- **Why:** one thing to build, deploy and debug in two days, on free hosting.
+- **Trade-off:** modules cannot scale or deploy independently. Fraud scoring is the first candidate to split out.
+- **Say it:** "I kept it a modular monolith because the boundaries are in the code, not the network. I can split a module out later without having paid the distributed-systems cost up front."
+
+### Rules live in the service layer, not in the routes
+- **Chose:** routers only parse the request; service functions do the role check, the ownership check and the work.
+- **Rejected:** permission checks inside route handlers or decorators.
+- **Why:** the agent calls the same service functions as the API, so it gets exactly the same checks.
+- **Trade-off:** every service function takes the current user as an argument, which is a little repetitive.
+- **Say it:** "The agent has no special path. It calls the same function a button click calls, so there is one place where permissions are enforced."
+
+### Ownership is checked inside the SQL query
+- **Chose:** `WHERE id = ? AND user_id = ?`, returning 404 when nothing matches.
+- **Rejected:** load the row, then compare the owner in Python and return 403.
+- **Why:** a 403 confirms that the ID exists. A 404 gives a guesser nothing.
+- **Trade-off:** a customer with a genuinely wrong link sees "not found" rather than a more specific message.
+- **Say it:** "A customer who guesses another account's ID gets the same answer as for an ID that doesn't exist."
+
+## Data
+
+### Hand-written SQL with psycopg, not an ORM
+- **Chose:** psycopg 3 and plain SQL.
+- **Rejected:** SQLAlchemy ORM.
+- **Why:** the important lines are `SELECT ... FOR UPDATE` and the transaction boundaries, and I want them visible. It is also a smaller install for Vercel's 500 MB limit.
+- **Trade-off:** no automatic migrations or model classes; I write SQL and map rows by hand.
+- **Say it:** "The locking is the interesting part of a transfer, so I wanted to read it in the code rather than trust an ORM to emit it."
+
+### Plain numbered SQL migrations, not Alembic
+- **Chose:** `migrations/001_core.sql` and a 40-line runner that records applied files.
+- **Rejected:** Alembic.
+- **Why:** the schema is small and I can explain every line of the runner.
+- **Trade-off:** no automatic downgrade scripts and no diffing against models.
+
+### Money as whole cents in BIGINT
+- **Chose:** integers of cents everywhere, formatted to dollars only for display.
+- **Rejected:** floats or NUMERIC dollars.
+- **Why:** floats cannot represent 0.1 exactly, so sums drift.
+- **Trade-off:** every display and input needs a conversion, and the code must never mix units.
+
+### The database enforces the rules too
+- **Chose:** CHECK constraints (balance never negative, amount positive, sender differs from receiver, allowed status values) and a trigger that blocks UPDATE and DELETE on `audit_log`.
+- **Rejected:** validating only in Python.
+- **Why:** a bug in the application then cannot corrupt money or rewrite history.
+- **Trade-off:** the rule exists in two places, and a constraint failure is a cruder error than a Python check.
+- **Say it:** "The application checks first so the user gets a good message; the database checks last so a bug can't cost money."
+
+### Account types (added to the brief's schema)
+- **Chose:** an `account_type` column on `accounts`, limited by a CHECK constraint to `checking` (shown as "Everyday") and `savings`.
+- **Rejected:** a separate `account_types` table.
+- **Why:** two fixed kinds with no extra attributes do not need their own table.
+- **Trade-off:** adding a third kind means a migration, and the two kinds behave identically for now (no interest, no transfer limits).
+
+### `policy_chunks` is created in slice 3, not slice 1
+- **Chose:** nine tables now, the vector table later.
+- **Why:** the vector column's size must match the embedding model, which is chosen in slice 3.
+- **Trade-off:** one more migration file.
+
+## Transfers
+
+### Row locks in a fixed order
+- **Chose:** lock both account rows with `SELECT ... FOR UPDATE ORDER BY id` inside one transaction.
+- **Rejected:** optimistic concurrency (version column and retry), or no locking.
+- **Why:** two transfers from the same account must not both pass the balance check. Locking the lowest ID first means two transfers between the same pair can never deadlock.
+- **Trade-off:** transfers touching the same account wait for each other, which limits throughput on a very busy account.
+- **Say it:** "Without the lock, two $60 transfers from a $100 balance can both succeed. I have a test that fires both at once and only one wins."
+
+### Idempotency key with a unique index
+- **Chose:** the client sends a unique key; a repeat returns the original result. The UNIQUE index settles two identical requests arriving at the same instant.
+- **Rejected:** trusting the client not to double-submit.
+- **Why:** networks retry and people double-click.
+- **Trade-off:** one extra column and lookup. A key reused for a different transfer is refused with 409 rather than silently replayed.
+- **Say it:** "The check in code handles the common case; the unique index handles the race."
+
+### Fraud is scored inside the transfer, before the commit
+- **Chose:** score while holding the locks; a high score saves the transfer as held and moves nothing.
+- **Rejected:** scoring afterwards in a background job.
+- **Why:** fraud is blocked, not just detected after the money is gone.
+- **Trade-off:** every transfer waits for the model, and the locks are held slightly longer.
+- **Slice 1 note:** the scorer is a stand-in returning 0. The held path is already built and tested by injecting a high score.
+
+## Login
+
+### JWT in an httpOnly cookie set by the Next.js server
+- **Chose:** the browser posts the login form to a Next.js Server Action, which calls the backend and stores the token in an httpOnly, SameSite=Lax cookie. Server code adds the token to backend calls.
+- **Rejected:** keeping the token in `localStorage` and calling the backend from the browser.
+- **Why:** page JavaScript can never read the token, so a script-injection bug cannot steal it. It also avoids cross-site cookie problems between two `vercel.app` addresses.
+- **Trade-off:** every backend call takes an extra hop through the Next.js server.
+- **Say it:** "The browser never holds the token and never talks to the API directly."
+
+### bcrypt for passwords, pinned below version 5
+- **Chose:** bcrypt 4.x.
+- **Rejected:** Argon2 (stronger, but a heavier dependency); bcrypt 5 (no prebuilt package for Intel Macs).
+- **Trade-off:** bcrypt reads only the first 72 bytes of a password, so the API caps password length at 72.
+
+### Unknown email and wrong password look identical
+- **Chose:** same message, same status, and a dummy hash check when the email is unknown so both take the same time.
+- **Why:** the login form must not reveal which emails have accounts.
+
+## Frontend
+
+### Server Components and Server Actions instead of a client-side API layer
+- **Chose:** pages fetch on the server; forms post to Server Actions.
+- **Rejected:** client-side fetching through a proxy route (my original plan).
+- **Why:** less code, no token in the browser, and loading and error states come from `loading.tsx` and `error.tsx`.
+- **Trade-off:** it ties the frontend to Next.js conventions, and each action is a server round trip.
+
+### Design direction: "Safety Paper"
+- **Chose:** a direction modelled on cheques: a pale green-tinted ground, a dark green top bar, Libre Franklin for text, Source Code Pro for account numbers, and signature blue for the primary action only. The amount is repeated in words before sending.
+- **Rejected:** "The Statement" (black on white with a running balance: clearer but generic) and the standard white-cards fintech dashboard.
+- **Why:** the amount-in-words line is a real safeguard against a slipped digit, not decoration, and it makes the product recognisable.
+- **Trade-off:** less familiar than a standard dashboard at first glance.
+- **Rule set:** Impeccable is the single source of design rules. Hallmark is not installed.
+
+### Status never relies on color
+- **Chose:** every status has its own icon and word as well as a color, defined in one component.
+- **Why:** accessibility, and consistency across every table.
+
+### Times shown in UTC
+- **Chose:** one time zone, labelled, everywhere.
+- **Rejected:** the viewer's local time.
+- **Why:** an audit log where two people see different times for the same event is confusing.
+- **Trade-off:** customers must convert in their heads.
+
+## Testing and operations
+
+### Tests run against real Postgres
+- **Chose:** a second database (`puffinbank_test`) in the same Neon project.
+- **Rejected:** SQLite or mocks (no row locks, different constraint behaviour); Docker (the 8 GB Intel Mac); a Neon branch (my first plan, but a second database needs no extra setup).
+- **Trade-off:** tests need the network and take about 30 seconds.
+
+### One connection per request, through Neon's pooler
+- **Chose:** open a connection per request using the pooled connection string, with prepared statements off.
+- **Rejected:** an in-process pool.
+- **Why:** serverless functions start and stop constantly, so an in-process pool would never stay warm. Neon's PgBouncer does the pooling.
+- **Trade-off:** each request pays a connection handshake, and the pooler's transaction mode rules out prepared statements and session-level features.
+
+## Setup notes
+
+- The Neon organization is managed by Vercel, so the database was created with `vercel integration add neon` (Free plan, Washington D.C.), not the Neon CLI.
+- Model keys verified on 28 December 2026. Available then: Gemini `gemini-flash-latest` and `gemini-flash-lite-latest`, embeddings `gemini-embedding-001` and `gemini-embedding-2`; Groq `openai/gpt-oss-20b`, `openai/gpt-oss-120b` and `qwen/qwen3.8-27b`. Final model choices are made in slices 3 to 5.

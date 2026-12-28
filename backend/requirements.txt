@@ -1,0 +1,6 @@
+# Deployed dependencies. Keep this list short: Vercel's Python bundle limit is 500 MB.
+fastapi>=0.115,<1
+psycopg[binary]>=3.2,<4
+pyjwt>=2.9,<3
+bcrypt>=4.2,<5
+pydantic-settings>=2.6,<3

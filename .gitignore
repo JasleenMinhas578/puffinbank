@@ -30,3 +30,8 @@ out/
 .DS_Store
 .idea/
 .vscode/
+
+# Design skill working files (decision previews, review captures)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
