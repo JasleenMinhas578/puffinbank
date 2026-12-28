@@ -57,7 +57,7 @@ p { max-width: 70ch; }
 .table td { padding: var(--space-2) var(--space-3); border-bottom: var(--border); vertical-align: top; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; white-space: nowrap; }
-.table .nowrap { white-space: nowrap; }
+.table .nowrap, .table .mono { white-space: nowrap; }
 .table .strong { font-weight: var(--weight-semibold); }
 .table tr[data-status="held"] td { background: var(--color-held-tint); }
 .table tr[data-status="rejected"] td { background: var(--color-rejected-tint); }
@@ -150,3 +150,9 @@ p { max-width: 70ch; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Review queues ------------------------------------------------------------------------- */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.button--small { min-height: 2.25rem; padding: var(--space-1) var(--space-3); font-size: var(--text-base); }
+.reasons { margin: 0; padding-left: var(--space-4); }
+.reasons li + li { margin-top: var(--space-1); }

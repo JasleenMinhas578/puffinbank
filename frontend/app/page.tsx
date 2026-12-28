@@ -13,9 +13,9 @@ const FEATURES: { name: string; does: string; safeguard: string; status: StatusN
   },
   {
     name: "Fraud check",
-    does: "A model scores every transfer before any money moves.",
+    does: "Every transfer is scored for risk before any money moves.",
     safeguard: "A risky transfer is held, with reasons, until a bank employee approves or rejects it.",
-    status: "planned",
+    status: "live",
   },
   {
     name: "Policy chatbot",

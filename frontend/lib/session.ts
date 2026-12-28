@@ -16,5 +16,5 @@ export async function requireUser(): Promise<User> {
 }
 
 export function homeFor(role: User["role"]): string {
-  return role === "customer" ? "/accounts" : "/staff";
+  return { customer: "/accounts", employee: "/staff/fraud", admin: "/staff" }[role];
 }

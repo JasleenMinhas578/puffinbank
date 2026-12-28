@@ -10,7 +10,11 @@ from app.services.fraud import FraudResult
 from app.services.transfers import create_transfer
 
 
+SAFE = lambda features: FraudResult(score=0.0)  # these tests are about money, not scoring
+
+
 def send(conn, user, sender, receiver, amount, key="key-00000001", **kwargs):
+    kwargs.setdefault("scorer", SAFE)
     return create_transfer(
         conn,
         user,

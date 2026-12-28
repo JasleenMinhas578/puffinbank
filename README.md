@@ -13,7 +13,7 @@ A portfolio project: a small online bank where AI does real work safely.
 | Slice | What it covers | Status |
 |---|---|---|
 | 1. Bank core | Tables and constraints, login, roles, accounts, transfers, tests, design tokens, pages | Working |
-| 2. Fraud | Model training, scoring inside transfers, employee review queue | Not started |
+| 2. Fraud | Scoring inside transfers, alerts with reasons, employee review queue | Working with interim rules. The PaySim-trained model is waiting on the dataset |
 | 3. Chatbot | Policy documents, hybrid search, cited answers | Not started |
 | 4. Agent | Tools, approval flow, audit view | Not started |
 | 5. Ship | Model gateway, evaluations, design audit, CI | Not started |
@@ -87,10 +87,11 @@ What they cover: a successful transfer, insufficient funds, a repeated request k
 
 ## What to check by hand
 
-1. Log in as Ava and send $250.00 to `PB10000845`. The balance and history update, and the amount is written out in words before you send.
-2. Try to send more than the balance. Nothing moves, and the message says so.
-3. Log in as Dana (employee). There are no accounts to see, only the staff page.
-4. Open `/accounts` while logged out. You are sent to the login page.
+1. Log in as Ava and send $250.00 to an account number from her history. The balance and history update, and the amount is written out in words before you send.
+2. Send almost all of the balance in one transfer. It is held, no money moves, and it appears in the employee's Fraud review page (log in as Dana) with a risk score and reasons. Approve or reject it there.
+3. Try to send more than the balance. Nothing moves, and the message says so.
+4. As Dana, open `/accounts`. Employees have no accounts, so you are sent back to the staff pages.
+5. Open `/accounts` while logged out. You are sent to the login page.
 
 ## Next steps (out of scope for this version)
 

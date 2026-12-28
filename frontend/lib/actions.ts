@@ -84,3 +84,19 @@ export async function sendMoney(_previous: TransferState, form: FormData): Promi
     message: `Sent ${amount} to ${result.to_account_number}. Reference ${reference(result.id)}.`,
   };
 }
+
+export type DecisionState = { error?: string };
+
+/** An employee approves or rejects a held transfer. */
+export async function decideAlert(_previous: DecisionState, form: FormData): Promise<DecisionState> {
+  const id = String(form.get("alert_id") ?? "");
+  const decision = String(form.get("decision") ?? "");
+  try {
+    await api(`/fraud/alerts/${id}/decision`, { method: "POST", body: { decision } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    return { error: error instanceof ApiError ? error.message : "The decision could not be saved. Nothing was changed." };
+  }
+  revalidatePath("/staff/fraud");
+  return {};
+}

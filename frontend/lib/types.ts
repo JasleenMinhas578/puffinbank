@@ -33,3 +33,17 @@ export type TransferResult = {
   to_account_number: string;
   replayed: boolean;
 };
+
+export type FraudAlert = {
+  id: string;
+  score: number;
+  reasons: string[];
+  status: "open" | "approved" | "rejected";
+  created_at: string;
+  transaction_id: string;
+  amount_cents: number;
+  from_account_number: string;
+  from_balance_cents: number;
+  from_customer_name: string;
+  to_account_number: string;
+};

@@ -86,7 +86,18 @@ The "Say it" line is a sentence you can use in an interview.
 - **Rejected:** scoring afterwards in a background job.
 - **Why:** fraud is blocked, not just detected after the money is gone.
 - **Trade-off:** every transfer waits for the model, and the locks are held slightly longer.
-- **Slice 1 note:** the scorer is a stand-in returning 0. The held path is already built and tested by injecting a high score.
+
+### Interim fraud rules until the model is trained
+- **Chose:** three transparent rules (share of balance, large amount, empty receiving account) behind the same `score_transfer` function the model will use, with a hold threshold of 0.50.
+- **Rejected:** leaving the scorer at zero until the PaySim dataset is available, which would leave the hold and review flow with nothing to show.
+- **Why:** the whole held, reviewed, approved path can be demonstrated and tested now. Swapping in the model changes one function body.
+- **Trade-off:** rules are easy to explain but crude, and they have no measured precision or recall. The app says the score comes from interim rules.
+- **Say it:** "I put the scorer behind one function so the model is a drop-in replacement, and I was honest in the UI about which one is running."
+
+### Approval re-runs the checks
+- **Chose:** when an employee approves a held transfer, lock the alert row, lock both accounts, re-check the balance, then move the money.
+- **Why:** the balance may have changed while the transfer waited, and two employees may click at once. A second decision gets a 409.
+- **Trade-off:** an approval can fail with "not enough money", and the employee then has to reject it.
 
 ## Login
 

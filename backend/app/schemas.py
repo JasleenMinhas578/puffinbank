@@ -16,3 +16,7 @@ class TransferRequest(BaseModel):
     # An integer number of cents. The service checks it is positive.
     amount_cents: int
     idempotency_key: str = Field(min_length=8, max_length=100)
+
+
+class DecisionRequest(BaseModel):
+    decision: str = Field(pattern="^(approve|reject)$")

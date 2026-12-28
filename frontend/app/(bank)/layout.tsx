@@ -7,7 +7,7 @@ export default async function BankLayout({ children }: { children: React.ReactNo
   const user = await requireUser();
   return (
     <>
-      <TopBar user={user} current={user.role === "customer" ? "/accounts" : "/staff"} />
+      <TopBar user={user} />
       <main className="page">{children}</main>
     </>
   );
