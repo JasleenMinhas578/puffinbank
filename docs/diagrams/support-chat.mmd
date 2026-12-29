@@ -1,0 +1,6 @@
+flowchart TD
+    Q["Visitor asks"] --> P{"About an account?"}
+    P -->|"no"| A["Policy answer"]
+    P -->|"yes"| I["Prove who you are"]
+    I -->|"password"| F["Full session"]
+    I -->|"PIN"| L["Limited session"]

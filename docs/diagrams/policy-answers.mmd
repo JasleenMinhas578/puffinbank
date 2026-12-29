@@ -1,0 +1,9 @@
+flowchart TD
+    Q["Question"] --> V["Meaning search"]
+    Q --> K["Keyword search"]
+    V --> M["Merge"]
+    K --> M
+    M --> T["Top 5"]
+    T --> L["Model"]
+    L --> Y["Cited answer"]
+    L --> N["Not covered"]

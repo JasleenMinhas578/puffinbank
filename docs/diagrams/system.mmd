@@ -1,0 +1,10 @@
+flowchart TD
+    B["Browser"] -->|"cookie"| N["Next.js"]
+    N -->|"token"| A["FastAPI"]
+    A --> S["Services"]
+    A --> AG["Assistant"]
+    AG --> S
+    S --> DB[("Postgres")]
+    S --> F["Fraud scorer"]
+    AG --> G["Model gateway"]
+    G --> P["Gemini, then Groq"]

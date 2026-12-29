@@ -1,0 +1,13 @@
+flowchart TD
+    M["Message"] --> W["Strip secrets"]
+    W --> L{"Model"}
+    L -->|"wants a tool"| C{"Allowed?"}
+    C -->|"no"| R["Refuse and log"]
+    C -->|"yes"| T["Run the tool"]
+    T --> AU["Audit record"]
+    AU --> L
+    R --> L
+    L -->|"answers"| G{"Facts real?"}
+    G -->|"no"| X["Try again"]
+    X --> L
+    G -->|"yes"| OUT["Show reply"]

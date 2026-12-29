@@ -35,20 +35,11 @@
 
 ## 🧠 How it works
 
+The flowcharts are images, so they show everywhere. Their sources are in [docs/diagrams/](docs/diagrams/).
+
 ### 🗺️ The big picture
 
-```mermaid
-flowchart TD
-    B["Browser"] -->|"cookie"| N["Next.js"]
-    N -->|"token"| A["FastAPI"]
-    A --> S["Services"]
-    A --> AG["Assistant"]
-    AG --> S
-    S --> DB[("Postgres")]
-    S --> F["Fraud scorer"]
-    AG --> G["Model gateway"]
-    G --> P["Gemini, then Groq"]
-```
+<p align="center"><img src="docs/diagrams/system.png" alt="How the parts connect" width="520"></p>
 
 The browser holds only an httpOnly cookie; the Next.js server swaps it for a Bearer token. The services layer does the role and ownership checks. The model gateway falls back from Gemini to Groq and logs every call.
 
@@ -56,21 +47,7 @@ One rule holds it together: **a person and the assistant go through the same ser
 
 ### 🤖 The assistant
 
-```mermaid
-flowchart TD
-    M["Message"] --> W["Strip secrets"]
-    W --> L{"Model"}
-    L -->|"wants a tool"| C{"Allowed?"}
-    C -->|"no"| R["Refuse and log"]
-    C -->|"yes"| T["Run the tool"]
-    T --> AU["Audit record"]
-    AU --> L
-    R --> L
-    L -->|"answers"| G{"Facts real?"}
-    G -->|"no"| X["Try again"]
-    X --> L
-    G -->|"yes"| OUT["Show reply"]
-```
+<p align="center"><img src="docs/diagrams/assistant.png" alt="The assistant's loop" width="700"></p>
 
 1. **Strip secrets.** Card numbers, PINs and passwords are removed before the model sees the message.
 2. **Model.** It either answers or asks for a tool.
@@ -88,17 +65,7 @@ It stops after six steps. Each role gets its own tool list, and a tool that is n
 
 ### 📚 Policy answers
 
-```mermaid
-flowchart TD
-    Q["Question"] --> V["Meaning search"]
-    Q --> K["Keyword search"]
-    V --> M["Merge"]
-    K --> M
-    M --> T["Top 5"]
-    T --> L["Model"]
-    L --> Y["Cited answer"]
-    L --> N["Not covered"]
-```
+<p align="center"><img src="docs/diagrams/policy-answers.png" alt="How a policy question is answered" width="360"></p>
 
 The question is searched twice: by meaning (pgvector) and by keywords (Postgres full text). The two rankings are merged with reciprocal rank fusion, and the best five sections go to the model. It answers only from those sections and names the document, or says the documents do not cover it.
 
@@ -106,20 +73,7 @@ Two searches, because each misses what the other finds. Meaning catches differen
 
 ### 🚨 The fraud check
 
-```mermaid
-flowchart TD
-    T["Send money"] --> V["Basic checks"]
-    V --> F["Six facts"]
-    F --> S{"Risk score"}
-    S -->|"low"| D["Money moves"]
-    S -->|"high"| H["Held"]
-    H --> E{"Employee"}
-    E -->|"approve"| A["Money moves"]
-    E -->|"reject"| C["Cancelled"]
-    A --> LB["Training label"]
-    C --> LB
-    LB --> TR["Admin retrains"]
-```
+<p align="center"><img src="docs/diagrams/fraud-check.png" alt="How a transfer is checked for fraud" width="440"></p>
 
 **Basic checks:** ownership, balance, frozen accounts and the daily limit. A score of 0.50 or more holds the transfer and no money moves. On approval the balance is checked again before it moves. Every employee decision becomes a label the next model learns from.
 
@@ -127,14 +81,7 @@ The six facts: share of the balance, size, new payee, transfers in the last hour
 
 ### 💬 The support chat
 
-```mermaid
-flowchart TD
-    Q["Visitor asks"] --> P{"About an account?"}
-    P -->|"no"| A["Policy answer"]
-    P -->|"yes"| I["Prove who you are"]
-    I -->|"password"| F["Full session"]
-    I -->|"PIN"| L["Limited session"]
-```
+<p align="center"><img src="docs/diagrams/support-chat.png" alt="How the support chat decides" width="440"></p>
 
 A fixed pattern, not a model, decides whether a question is about an account. A password gives a full session. A PIN gives ten minutes to look at accounts and freeze a card, nothing else.
 

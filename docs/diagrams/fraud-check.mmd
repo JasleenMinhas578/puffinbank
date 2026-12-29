@@ -1,0 +1,12 @@
+flowchart TD
+    T["Send money"] --> V["Basic checks"]
+    V --> F["Six facts"]
+    F --> S{"Risk score"}
+    S -->|"low"| D["Money moves"]
+    S -->|"high"| H["Held"]
+    H --> E{"Employee"}
+    E -->|"approve"| A["Money moves"]
+    E -->|"reject"| C["Cancelled"]
+    A --> LB["Training label"]
+    C --> LB
+    LB --> TR["Admin retrains"]
