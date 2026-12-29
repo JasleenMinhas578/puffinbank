@@ -47,8 +47,7 @@ flowchart TD
     S --> DB[("Postgres")]
     S --> F["Fraud scorer"]
     AG --> G["Model gateway"]
-    G --> P1["Gemini"]
-    G --> P2["Groq"]
+    G --> P["Gemini, then Groq"]
 ```
 
 The browser holds only an httpOnly cookie; the Next.js server swaps it for a Bearer token. The services layer does the role and ownership checks. The model gateway falls back from Gemini to Groq and logs every call.
