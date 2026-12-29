@@ -101,6 +101,25 @@ The PIN has its own form and goes straight to the bank's check. It is never part
 | Task, investing and safety cases | 18 of 18 |
 | Median time per case | 2.0 s |
 
+**The policy search, with the standard ranking measures** (16 questions, 42 sections, top 5 results, relevant sections labelled by hand):
+
+| Search | Hit rate | MRR | Precision@1 | Precision@5 | Recall@5 | MAP | nDCG@5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Meaning only (vectors) | 1.000 | 1.000 | 1.000 | 0.325 | 0.917 | 0.873 | 0.957 |
+| Keywords only | 1.000 | 0.818 | 0.750 | 0.300 | 0.865 | 0.708 | 0.824 |
+| **Hybrid (what the app uses)** | 1.000 | 0.969 | 0.938 | 0.312 | 0.885 | 0.829 | 0.928 |
+
+| Measure | The question it answers |
+|---|---|
+| Hit rate | Is the section with the answer in the top 5 at all? |
+| MRR | How near the top is it? 1.0 means always first. |
+| Precision | What share of the results are relevant? The rest is noise the model must ignore. |
+| Recall | What share of all the relevant sections were found? |
+| MAP | Are all the relevant sections near the top, not only the first? |
+| nDCG | Is the order right, with the answer above the merely related? |
+
+Two honest notes. Precision@5 cannot reach 1.0 here, because a question has only one to three relevant sections: the best possible average is 0.375. And on these 16 questions, meaning-only search scored slightly higher than hybrid. The app keeps hybrid because these questions are all written in full sentences, where meaning search is strongest; keyword search is the guard for exact terms such as a fee name or an amount. The next step is to add those short, exact questions to the dataset and measure again.
+
 **The fraud model, on 242 transfers it never saw** (11 of them fraud):
 
 | Scorer | Fraud caught | Holds that were fraud | Genuine transfers held |
@@ -110,9 +129,9 @@ The PIN has its own form and goes straight to the bank's check. It is never part
 
 The data is synthetic and the test set is small, so read this as "the pipeline works", not as real-world accuracy.
 
-**The code:** 108 automated tests run on every push, against a real Postgres database. They include two transfers racing for the same balance, a repeated click, a customer reaching for someone else's account, and the assistant being asked for things outside its tools.
+**The code:** 114 automated tests run on every push, against a real Postgres database. They include two transfers racing for the same balance, a repeated click, a customer reaching for someone else's account, and the assistant being asked for things outside its tools.
 
-Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/results-chatbot.md`](evals/results-chatbot.md), [`evals/results-agent.md`](evals/results-agent.md).
+Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/results-retrieval.md`](evals/results-retrieval.md), [`evals/results-chatbot.md`](evals/results-chatbot.md), [`evals/results-agent.md`](evals/results-agent.md).
 
 ## 🛡️ What stops things going wrong
 
@@ -194,8 +213,9 @@ Demo-only accounts that share the password `puffin-demo-2026`. Never reuse it an
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                      # 108 tests, no API keys needed
+.venv/bin/python -m pytest                      # 114 tests, no API keys needed
 .venv/bin/python ../evals/golden_eval.py        # 39 cases against the real models
+.venv/bin/python ../evals/retrieval_eval.py     # ranking measures for the policy search
 ```
 
 The tests use `TEST_DATABASE_URL`, a separate database they wipe on every run. They refuse to start if it is the same as `DATABASE_URL`.

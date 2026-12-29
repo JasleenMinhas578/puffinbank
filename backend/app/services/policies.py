@@ -31,10 +31,12 @@ by_words AS (
 SELECT p.doc_title, p.section, p.content,
        COALESCE(1.0 / (60 + m.rank), 0) + COALESCE(1.0 / (60 + w.rank), 0) AS score
 FROM policy_chunks p
-LEFT JOIN by_meaning m ON m.id = p.id
-LEFT JOIN by_words w ON w.id = p.id
+LEFT JOIN by_meaning m ON m.id = p.id AND %(by_meaning)s
+LEFT JOIN by_words w ON w.id = p.id AND %(by_words)s
 WHERE m.id IS NOT NULL OR w.id IS NOT NULL
-ORDER BY score DESC
+-- Two results often tie (first in one list, second in the other). The meaning ranking breaks the tie:
+-- the retrieval evaluation showed it puts the answer first more often than the keyword ranking does.
+ORDER BY score DESC, m.rank NULLS LAST, p.id
 LIMIT %(limit)s
 """
 
@@ -43,7 +45,12 @@ def search(conn: psycopg.Connection, question: str, limit: int = 5) -> list[dict
     question = question.strip()[:500]
     if not question:
         return []
-    vector = llm.embed([question], for_query=True)[0]
+    return search_with(conn, question, llm.embed([question], for_query=True)[0], limit)
+
+
+def search_with(conn: psycopg.Connection, question: str, vector: list[float], limit: int = 5,
+                by_meaning: bool = True, by_words: bool = True) -> list[dict]:
+    """The search itself. The app always uses both halves; the evaluation turns one off to measure what each adds."""
     return conn.execute(
-        _SEARCH_SQL, {"vector": str(vector), "question": question, "limit": limit}
+        _SEARCH_SQL, {"vector": str(vector), "question": question, "limit": limit, "by_meaning": by_meaning, "by_words": by_words}
     ).fetchall()

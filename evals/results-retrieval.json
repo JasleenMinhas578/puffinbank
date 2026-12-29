@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-29",
+  "questions": 16,
+  "sections": 42,
+  "k": 5,
+  "best_possible_precision_at_5": 0.375,
+  "methods": {
+    "Meaning only": {
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "precision_at_1": 1.0,
+      "precision_at_5": 0.325,
+      "recall_at_5": 0.917,
+      "map": 0.873,
+      "ndcg_at_5": 0.957
+    },
+    "Keywords only": {
+      "hit_rate": 1.0,
+      "mrr": 0.818,
+      "precision_at_1": 0.75,
+      "precision_at_5": 0.3,
+      "recall_at_5": 0.865,
+      "map": 0.708,
+      "ndcg_at_5": 0.824
+    },
+    "Hybrid (used by the app)": {
+      "hit_rate": 1.0,
+      "mrr": 0.969,
+      "precision_at_1": 0.938,
+      "precision_at_5": 0.312,
+      "recall_at_5": 0.885,
+      "map": 0.829,
+      "ndcg_at_5": 0.928
+    }
+  }
+}
