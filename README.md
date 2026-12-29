@@ -38,7 +38,7 @@
 ### 🗺️ The big picture
 
 ```mermaid
-flowchart LR
+flowchart TD
     B["Browser"] -->|"cookie"| N["Next.js"]
     N -->|"token"| A["FastAPI"]
     A --> S["Services"]
@@ -68,7 +68,8 @@ flowchart TD
     AU --> L
     R --> L
     L -->|"answers"| G{"Facts real?"}
-    G -->|"no"| L
+    G -->|"no"| X["Try again"]
+    X --> L
     G -->|"yes"| OUT["Show reply"]
 ```
 
@@ -89,7 +90,7 @@ It stops after six steps. Each role gets its own tool list, and a tool that is n
 ### 📚 Policy answers
 
 ```mermaid
-flowchart LR
+flowchart TD
     Q["Question"] --> V["Meaning search"]
     Q --> K["Keyword search"]
     V --> M["Merge"]
