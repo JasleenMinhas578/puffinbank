@@ -10,7 +10,7 @@ import { revalidatePath } from "next/cache";
 import { api, ApiError, SESSION_COOKIE } from "./api";
 import { formatCents, parseDollars, reference } from "./money";
 import { homeFor } from "./session";
-import type { AgentReply, PolicyAnswer } from "./types";
+import type { AgentTrace, AgentReply, PolicyAnswer } from "./types";
 import type { TransferResult, User } from "./types";
 
 export type LoginState = { error?: string; email?: string };
@@ -35,6 +35,38 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
     maxAge: 60 * 60 * 8,
   });
   redirect(homeFor(result.user.role));
+}
+
+export type PinState = { error?: string; email?: string };
+
+/** From the support chat: a customer verifies with email and PIN and gets a short, limited session.
+    The PIN goes from this form straight to the bank's check. It is never part of a chat message. */
+export async function verifyPin(_previous: PinState, form: FormData): Promise<PinState> {
+  const email = String(form.get("email") ?? "").trim();
+  const pin = String(form.get("pin") ?? "");
+  if (!email || !/^\d{4,6}$/.test(pin)) return { error: "Enter your email and your 4 to 6 digit PIN.", email };
+
+  let result: { access_token: string; user: User };
+  try {
+    result = await api("/auth/pin", { method: "POST", body: { email, pin }, token: null });
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.message : "Could not verify. Try again.", email };
+  }
+  (await cookies()).set(SESSION_COOKIE, result.access_token, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/",
+    maxAge: 60 * 10, // a PIN session is short
+  });
+  redirect("/accounts");
+}
+
+/** One question from the public support chat. No login: general answers only. */
+export async function askSupport(question: string): Promise<{ ok: true; text: string; notes: string[]; needsIdentity: boolean } | { ok: false; error: string }> {
+  try {
+    const result = await api<PolicyAnswer>("/public/chat", { method: "POST", body: { question }, token: null });
+    return { ok: true, text: result.answer, needsIdentity: result.needs_identity === true, notes: result.sources.map((s) => `Source: ${s.doc_title}, "${s.section}"`) };
+  } catch (error) {
+    return { ok: false, error: error instanceof ApiError ? error.message : "The support chat could not be reached. Try again." };
+  }
 }
 
 export async function logout(): Promise<void> {
@@ -187,7 +219,7 @@ export async function placeOrder(_previous: OrderState, form: FormData): Promise
 
 export type Turn = { role: "user" | "assistant"; content: string };
 export type AssistantResult =
-  | { ok: true; text: string; notes: string[]; tools: string[] }
+  | { ok: true; text: string; notes: string[]; tools: string[]; trace?: AgentTrace }
   | { ok: false; error: string };
 
 const TOOL_NAMES: Record<string, string> = {
@@ -212,6 +244,7 @@ export async function sendToAssistant(message: string, history: Turn[]): Promise
     return {
       ok: true,
       text: result.reply,
+      trace: result.trace,
       tools: result.actions.filter((a) => a.ok).map((a) => a.tool),
       notes: result.actions.map((a) => (a.ok ? TOOL_NAMES[a.tool] ?? a.tool : `Refused: ${TOOL_NAMES[a.tool]?.toLowerCase() ?? a.tool}`)),
     };

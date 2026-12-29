@@ -26,6 +26,7 @@ Three logins show three sides of the bank. Each has the **Ask Puffin** chat, wit
 |---|---|---|
 | Customer (Ava) | See accounts, search and filter the statement, send money, freeze a card, ask to unfreeze it, buy and sell made-up funds | Check balances, list transactions, answer policy questions, freeze a card, open a dispute, file an unfreeze request, list funds and show holdings. It cannot send money, place orders or give investment advice. |
 | Employee (Dana) | Review held transfers with the reasons and the customer's history, approve or reject them, decide unfreeze requests | Read the two queues and the policies. It decides nothing. |
+| Visitor (no login) | Ask the support chat on the home page general questions. Ask for anything on an account and it asks you to log in or verify with a PIN |
 | Admin (Renee) | See what is waiting, the red flags for 30 days, model failures, and the filterable audit log. Train the fraud model, compare it with the rules, watch for drift, and switch it on or off | Read the audit log and the policies. It changes nothing. |
 
 Checks the bank runs:

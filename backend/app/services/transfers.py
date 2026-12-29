@@ -70,6 +70,8 @@ def create_transfer(
     # 1. Validate. Role check, then ownership check inside the query.
     if user.role != "customer":
         raise Forbidden("Only customers can send money.")
+    if user.limited:
+        raise Forbidden("You verified with a PIN, which lets you look and freeze a card. Log in with your password to move money.")
     if amount_cents <= 0:
         raise InvalidRequest("The amount must be more than $0.00.")
     to_account_number = to_account_number.strip().upper()

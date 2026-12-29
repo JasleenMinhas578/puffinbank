@@ -58,6 +58,8 @@ def place_order(
     side: str, amount_cents: int, idempotency_key: str,
 ) -> dict:
     _require_customer(user)
+    if user.limited:
+        raise Forbidden("You verified with a PIN, which lets you look and freeze a card. Log in with your password to move money.")
     if side not in ("buy", "sell"):
         raise InvalidRequest("An order is either buy or sell.")
     if amount_cents < 100:

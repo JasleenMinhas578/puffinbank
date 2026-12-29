@@ -27,6 +27,7 @@ from scripts.migrate import database_url  # noqa: E402
 
 # Demo-only. Printed in the README. Never reuse this anywhere real.
 DEMO_PASSWORD = "puffin-demo-2026"
+DEMO_PIN = "2468"  # demo-only, shared by the demo customers, for the support chat
 
 CUSTOMERS = [
     "Ava Lindqvist", "Noah Okafor", "Mia Castellanos", "Liam Petrov", "Zoe Nakamura",
@@ -90,11 +91,13 @@ def seed(url: str, reset: bool) -> None:
         elif conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():
             sys.exit("The database already has users. Use --reset to wipe and reseed.")
 
+        pin_hash = hash_password(DEMO_PIN)  # one hash reused: bcrypt is slow on purpose
+
         def add_user(name: str, role: str):
             return conn.execute(
-                "INSERT INTO users (email, password_hash, full_name, role) "
-                "VALUES (%s, %s, %s, %s) RETURNING id",
-                (email_for(name), hash_password(DEMO_PASSWORD), name, role),
+                "INSERT INTO users (email, password_hash, full_name, role, pin_hash) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                (email_for(name), hash_password(DEMO_PASSWORD), name, role, pin_hash if role == "customer" else None),
             ).fetchone()[0]
 
         for name in EMPLOYEES:

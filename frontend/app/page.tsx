@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { FraudDemo } from "@/components/FraudDemo";
 import { Puffin } from "@/components/Puffin";
+import { SupportChat } from "@/components/SupportChat";
 import { TransferStory } from "@/components/TransferStory";
 import { BeakLine, TopBar } from "@/components/TopBar";
 
@@ -14,7 +15,7 @@ const SKILLS = [
   { skill: "AI agents", did: "My own tool-calling loop, with a tool list per role.", proof: "11 of 11 scenarios" },
   { skill: "LLM reliability", did: "One gateway, a fallback provider, every call logged.", proof: "Visible to the admin" },
   { skill: "Machine learning", did: "A fraud model the admin trains, compares with the rules, and watches for drift.", proof: "11 of 11 unseen frauds caught" },
-  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "75 tests passing" },
+  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "88 tests passing" },
   { skill: "Investing", did: "Buy and sell made-up funds. Puffin explains, and never advises or places orders.", proof: "7 investing tests" },
 ];
 
@@ -188,6 +189,7 @@ export default function LandingPage() {
           </div>
         </div>
       </main>
+      <SupportChat />
     </>
   );
 }

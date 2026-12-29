@@ -67,3 +67,43 @@ def get_me(conn: psycopg.Connection, user: CurrentUser) -> dict:
     if row is None:
         raise NotFound("User not found.")
     return row
+
+
+# PIN verification, used by the public support chat ------------------------------------------------
+MAX_FAILED_PINS = 3
+PIN_SESSION_MINUTES = 10
+
+
+def verify_pin(conn: psycopg.Connection, email: str, pin: str) -> dict:
+    """A customer proves who they are with a PIN and gets a short, limited session.
+
+    A PIN is a weak secret (10,000 possibilities), so it buys less than a password:
+    three wrong tries lock it, the session lasts ten minutes, and it cannot move money.
+    The PIN goes from the form straight to this check. It never passes through a model.
+    """
+    email = email.strip().lower()[:200]
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (email,))
+        recent = conn.execute(
+            "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND target_type = 'pin' AND target_id = %s "
+            "AND created_at > now() - interval '15 minutes'", (email,),
+        ).fetchone()["n"]
+        if recent >= MAX_FAILED_PINS:
+            raise NotAuthenticated("Too many wrong PINs. For safety, PIN verification is locked for 15 minutes. You can still log in with your password.")
+        row = conn.execute(
+            "SELECT id, email, full_name, role, pin_hash FROM users WHERE email = %s AND role = 'customer'", (email,),
+        ).fetchone()
+        pin_ok = verify_password(pin, (row["pin_hash"] if row and row["pin_hash"] else None) or _DUMMY_HASH)
+        ok = row is not None and row["pin_hash"] is not None and pin_ok
+        if not ok and row is not None:
+            conn.execute(
+                "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'pin', %s)",
+                (row["id"], row["role"], email),
+            )
+    if not ok:
+        raise NotAuthenticated("That email and PIN do not match.")
+    return {
+        "access_token": create_token(row["id"], row["role"], limited=True, minutes=PIN_SESSION_MINUTES),
+        "token_type": "bearer",
+        "user": {k: row[k] for k in ("id", "email", "full_name", "role")},
+    }

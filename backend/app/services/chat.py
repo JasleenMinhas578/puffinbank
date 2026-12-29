@@ -1,8 +1,10 @@
 """The policy chatbot: answers only from retrieved policy text, with sources."""
 import json
+import re
 
 import psycopg
 
+from app.errors import TooManyRequests
 from app.security import CurrentUser
 from app.services import llm, policies
 
@@ -54,3 +56,35 @@ def answer(conn: psycopg.Connection, user: CurrentUser, question: str) -> dict:
     if not sources:
         return {"answer": NOT_FOUND, "sources": []}
     return {"answer": text, "sources": sources}
+
+
+# The public support chat ---------------------------------------------------------------------------
+NEEDS_IDENTITY = ("I can help with that once I know it is you. Log in, or verify with your email and PIN. "
+                  "Until then I can answer general questions about fees, limits, cards, disputes and investing.")
+
+# Requests about one person's account. Decided by this pattern, not by a model, so no wording can
+# talk the public chat into account data. It has no account tools at all: the worst a miss can do
+# is produce a general policy answer.
+_ACCOUNT_REQUEST = re.compile(
+    r"(?i)\b(my (balance|balances|transactions|statement|account number)|"
+    r"(what('s| is| are)|show( me)?|check|see|view|tell me) my\b|how much (do i have|is in my|money do i)|"
+    r"(freeze|unfreeze|block|unblock|cancel) (my|the|this) card|(send|transfer|move|wire) (\$|\d|money|funds|cash)|"
+    r"(open|file|start|raise) a dispute|dispute (this|that|my|the) |(buy|sell) (\$|\d|some|units|shares)|log me in|reset my (password|pin))")
+
+# Anonymous visitors share one small budget, so nobody can spend the free model quota from the landing page.
+PUBLIC_PER_MINUTE, PUBLIC_PER_HOUR = 12, 120
+
+
+def answer_public(conn: psycopg.Connection, question: str) -> dict:
+    from app.services.agent import withhold_secrets  # local import: agent imports this module
+
+    question, _ = withhold_secrets(question.strip()[:500])
+    if _ACCOUNT_REQUEST.search(question):
+        return {"answer": NEEDS_IDENTITY, "sources": [], "needs_identity": True}
+    used = conn.execute(
+        "SELECT count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute, count(*) AS hour "
+        "FROM llm_calls WHERE user_id IS NULL AND created_at > now() - interval '1 hour'"
+    ).fetchone()
+    if used["minute"] >= PUBLIC_PER_MINUTE or used["hour"] >= PUBLIC_PER_HOUR:
+        raise TooManyRequests("The support chat is busy. Try again in a minute, or log in to use the full assistant.")
+    return {**answer(conn, CurrentUser(id=None, role="visitor"), question), "needs_identity": False}

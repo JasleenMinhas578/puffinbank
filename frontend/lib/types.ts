@@ -60,8 +60,13 @@ export type FraudAlert = {
   reviewed_by_name: string | null;
 };
 
-export type AgentReply = { reply: string; actions: { tool: string; ok: boolean }[] };
-export type PolicyAnswer = { answer: string; sources: { doc_title: string; section: string }[] };
+/** What decided one assistant turn. Shown in the chat's "Under the hood" panel. */
+export type AgentTrace = {
+  role: Role; tools_allowed: number; model_calls: number; provider: string | null;
+  input_withheld: boolean; replies_rejected: number; refused: { tool: string; reason: string }[]; ms: number;
+};
+export type AgentReply = { reply: string; actions: { tool: string; ok: boolean }[]; trace?: AgentTrace };
+export type PolicyAnswer = { answer: string; sources: { doc_title: string; section: string }[]; needs_identity?: boolean };
 
 export type Approval = {
   id: string;

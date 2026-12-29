@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { login, type LoginState } from "@/lib/actions";
-import { DEMO_LOGINS, DEMO_PASSWORD } from "@/lib/demo";
+import { DEMO_LOGINS, DEMO_PASSWORD, DEMO_PIN } from "@/lib/demo";
 
 export function DemoLogins() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
@@ -12,7 +12,8 @@ export function DemoLogins() {
       <h2>Demo logins</h2>
       <p className="muted" style={{ margin: "var(--space-2) 0 var(--space-3)" }}>
         Each role sees different pages. These accounts are demo-only and share the
-        password <span className="mono">{DEMO_PASSWORD}</span>.
+        password <span className="mono">{DEMO_PASSWORD}</span>. Customers also have the
+        PIN <span className="mono">{DEMO_PIN}</span> for the support chat on the home page.
       </p>
       <div className="tablewrap">
         <table className="table">

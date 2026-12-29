@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 
 import { PageHead } from "@/components/PageHead";
 import { Pages, paginate } from "@/components/Pages";
@@ -63,6 +63,7 @@ export default async function FraudReviewPage({ searchParams }: { searchParams: 
             const times = alert.typical_amount_cents > 0 ? Math.round(alert.amount_cents / alert.typical_amount_cents) : 0;
             return (
               <li key={alert.id} className="case">
+                <p className="case__held"><Clock size={14} aria-hidden="true" />Held, waiting for a decision</p>
                 <div className="case__main">
                   <p className="case__amount">{formatCents(alert.amount_cents)}</p>
                   <p className="case__route">

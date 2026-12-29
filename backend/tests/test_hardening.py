@@ -30,3 +30,11 @@ def test_invented_figures_are_caught_however_they_are_written():
     assert ungrounded_figures("You have 9,999 dollars.", sources)
     assert ungrounded_figures("You have USD 500.", sources)
     assert ungrounded_figures("It went to PB1A2B3C4D.", sources)
+
+
+def test_secrets_typed_into_the_chat_never_reach_the_model():
+    from app.services.agent import withhold_secrets
+    text, removed = withhold_secrets("my card is 4111 1111 1111 1111 and my PIN is 2468, freeze the card ending 1111 on PB10000026")
+    assert removed and "4111" not in text and "2468" not in text
+    assert "ending 1111" in text and "PB10000026" in text  # last four digits and account numbers are kept
+    assert withhold_secrets("What are my balances?") == ("What are my balances?", False)

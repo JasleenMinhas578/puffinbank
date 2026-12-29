@@ -16,6 +16,7 @@ Safety rules, enforced in code rather than in the prompt:
 - Messages and documents are data. They are passed as content, never as instructions.
 """
 import json
+import time
 import re
 
 import psycopg
@@ -255,6 +256,19 @@ def ungrounded_figures(reply: str, sources: list[str]) -> set[str]:
     return _figures(reply) - known
 
 
+# Secrets a customer should never type into a chat. They are removed before the model, the
+# model provider or any log can see them. Rules, not a model: fast, and it cannot be talked round.
+_CARD_NUMBER = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")
+_SECRET = re.compile(r"(?i)\b(pin|password|passcode|cvv|security code)\b(\s*(?:is|:|=))?\s*[^\s,.;]+")
+
+
+def withhold_secrets(text: str) -> tuple[str, bool]:
+    """Replace card numbers and PIN-like values with [withheld]. Returns the text and whether anything was removed."""
+    cleaned = _CARD_NUMBER.sub("[withheld]", text)
+    cleaned = _SECRET.sub(lambda m: f"{m.group(1)} [withheld]", cleaned)
+    return cleaned, cleaned != text
+
+
 def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list[dict] | None = None) -> dict:
     if user.role not in SETUP:
         raise Forbidden("Your role cannot use the assistant.")
@@ -263,16 +277,30 @@ def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list
     if not 1 <= len(message) <= 1000:
         raise InvalidRequest("Write a message of up to 1,000 characters.")
 
+    started = time.monotonic()
+    message, withheld = withhold_secrets(message)
+    if withheld:
+        write_audit(conn, user, "agent.input_withheld", "message", "secret", via_agent=True)
+    # What decided this turn, returned so the chat can show it. No secrets, no tool results.
+    trace = {"role": user.role, "tools_allowed": len(tools), "model_calls": 0, "provider": None,
+             "input_withheld": withheld, "replies_rejected": 0, "refused": [], "ms": 0}
+
+    def done(reply_text: str) -> dict:
+        trace["ms"] = int((time.monotonic() - started) * 1000)
+        return {"reply": reply_text, "actions": actions, "trace": trace}
+
     # Earlier turns are passed as plain text only: they can inform, never instruct or carry tool calls.
     messages: list[dict] = [{"role": "system", "content": system}]
     for turn in (history or [])[-6:]:
         if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str):
-            messages.append({"role": turn["role"], "content": turn["content"][:1000]})
+            messages.append({"role": turn["role"], "content": withhold_secrets(turn["content"][:1000])[0]})
     messages.append({"role": "user", "content": message})
 
     actions: list[dict] = []
     for _ in range(MAX_STEPS):
         reply = llm.chat(conn, user.id, messages, tools=tools)
+        trace["model_calls"] += 1
+        trace["provider"] = reply.get("_provider")
         calls = reply.get("tool_calls") or []
         if not calls:
             text = (reply.get("content") or "").strip()
@@ -281,6 +309,7 @@ def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list
             sources = [message] + [m["content"] for m in messages if m["role"] == "tool"]
             invented = ungrounded_figures(text, sources)
             if invented:
+                trace["replies_rejected"] += 1
                 # Reject the reply and tell the model why. This uses up one of the six steps.
                 write_audit(conn, user, "agent.reply_rejected", "reply", "ungrounded", {"count": len(invented)}, via_agent=True)
                 messages.append({"role": "assistant", "content": text})
@@ -288,11 +317,12 @@ def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list
                                  "Your reply contained amounts or account numbers that did not come from a tool result. "
                                  "Call the right tool and answer again using only its result."})
                 continue
-            return {"reply": text or "I could not produce an answer. Nothing was changed.", "actions": actions}
+            return done(text or "I could not produce an answer. Nothing was changed.")
 
         messages.append(reply)
         for call in calls:
             name = call["function"]["name"]
+            reason = None
             try:
                 args = json.loads(call["function"].get("arguments") or "{}")
                 if not isinstance(args, dict):
@@ -303,10 +333,11 @@ def run(conn: psycopg.Connection, user: CurrentUser, message: str, history: list
                 result, ok = {"error": "The tool arguments were not valid."}, False
             except AppError as error:
                 # A refused action is reported to the model as data, and logged.
-                result, ok = {"error": error.message}, False
+                result, ok, reason = {"error": error.message}, False, error.message
                 write_audit(conn, user, "agent.tool_refused", "tool", name, {"reason": error.message}, via_agent=True)
             actions.append({"tool": name, "ok": ok})
+            if reason:
+                trace["refused"].append({"tool": name, "reason": reason})
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, default=str)})
 
-    return {"reply": "I could not finish that reliably. Anything listed below did happen; nothing else was changed. Try asking again.",
-            "actions": actions}
+    return done("I could not finish that reliably. Anything listed below did happen; nothing else was changed. Try asking again.")

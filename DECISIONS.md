@@ -327,3 +327,17 @@ Known and accepted for a demo:
 - **Logging out does not cancel the token.** It is deleted from the browser but stays valid until it expires (8 hours). Real fix: short tokens plus a refresh token, or a server-side session list.
 - **Sending money shows the receiver's name**, as real banks do, so an account number can be matched to a name.
 - **The API docs page is public.** Useful for a portfolio, switched off in a real bank.
+
+### Brought over from my earlier Banking AI Assistant project (29 Dec 2026)
+I built a voice banking assistant before this (LangGraph, MCP, local models). Three ideas from it fit here and are now in:
+- **"Under the hood" in the chat.** A panel beside the conversation shows what decided each reply: how many model calls, which provider, how long, which tools ran, what was refused and why, and the limits that always hold. **Why:** the controls are the point of this project, so they should be visible, not described. **Cost:** the reply now carries a small trace; it holds no secrets and no tool results.
+- **Secrets are removed before the model.** Card numbers and PIN-like values typed into a chat are replaced with `[withheld]` by rules, before the model, the provider or any log sees them. **Why rules, not a model:** a regular expression costs nothing, runs first and cannot be talked round. **Cost:** rules miss unusual formats; they are a first tier, not a guarantee.
+- **PIN verification with a smaller session.** The support chat on the home page answers general questions for anyone. Anything about an account needs a login or a PIN. The PIN goes from its own form straight to the bank's check and is never part of a chat message. **A PIN is a weak secret (10,000 possibilities), so it buys less:** three wrong tries lock it, the session lasts ten minutes, and it cannot move money or place orders. **Say it:** "The strength of the proof decides the size of the session."
+- **The public chat cannot reach account data by design.** Account requests are spotted by a fixed pattern, not a model, and the public chat has no account tools at all. If the pattern misses, the worst outcome is a general policy answer. Anonymous visitors share a small model budget.
+
+Left out on purpose, with the reason:
+- **Voice (Whisper, Kokoro):** large local models. Does not fit free hosting or 8 GB of RAM.
+- **LangGraph and MCP:** this project's point is a hand-written loop I can explain line by line.
+- **Trained moderation classifier and Llama Guard:** worth adding next as a second tier behind the rules; needs a labelled dataset.
+- **"Shall I go ahead?" before a change:** the only change the assistant can make alone is freezing a card, which is safe and reversible by an employee. Worth adding if it ever gets a riskier tool.
+- **One-time code above a limit, idle session timeout, hand-off to a person, FAQ cache:** good next steps, in that order.

@@ -24,6 +24,7 @@ const ACTIONS: Record<string, string> = {
   "approval.rejected": "Rejected an unfreeze request",
   "dispute.opened": "Opened a dispute",
   "login.failed": "Wrong password at login",
+  "agent.input_withheld": "A card number or PIN was removed from a chat message",
   "model.trained": "Trained a fraud model",
   "model.activated": "Switched live scoring to a model",
   "model.rules_restored": "Switched live scoring back to the rules",

@@ -10,6 +10,11 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=72)
 
 
+class PinRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    pin: str = Field(pattern=r"^\d{4,6}$")
+
+
 class TransferRequest(BaseModel):
     from_account_id: UUID
     to_account_number: str = Field(min_length=1, max_length=34)
