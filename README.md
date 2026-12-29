@@ -39,17 +39,19 @@
 
 ```mermaid
 flowchart LR
-    B["Browser"] -->|"httpOnly cookie"| N["Next.js server"]
-    N -->|"Bearer token"| A["FastAPI routes"]
-    A --> S["Service layer<br/>role and ownership checks"]
-    A --> AG["Assistant loop"]
+    B["Browser"] -->|"cookie"| N["Next.js"]
+    N -->|"token"| A["FastAPI"]
+    A --> S["Services"]
+    A --> AG["Assistant"]
     AG --> S
-    S --> DB[("Postgres<br/>accounts, audit log,<br/>policy vectors")]
+    S --> DB[("Postgres")]
     S --> F["Fraud scorer"]
-    AG --> G["Model gateway<br/>fallback and call log"]
+    AG --> G["Model gateway"]
     G --> P1["Gemini"]
     G --> P2["Groq"]
 ```
+
+The browser holds only an httpOnly cookie; the Next.js server swaps it for a Bearer token. The services layer does the role and ownership checks. The model gateway falls back from Gemini to Groq and logs every call.
 
 One rule holds it together: **a person and the assistant go through the same service functions.** The assistant never touches the database, so it can never do more than the logged-in person could.
 
@@ -57,19 +59,24 @@ One rule holds it together: **a person and the assistant go through the same ser
 
 ```mermaid
 flowchart TD
-    M["Message"] --> W["Remove card numbers,<br/>PINs and passwords"]
-    W --> L{"Model: answer,<br/>or ask for a tool?"}
-    L -->|"asks for a tool"| C{"On this role's<br/>tool list?"}
-    C -->|"no"| R["Refused and logged"]
-    C -->|"yes"| T["Run it as the<br/>logged-in user"]
+    M["Message"] --> W["Strip secrets"]
+    W --> L{"Model"}
+    L -->|"wants a tool"| C{"Allowed?"}
+    C -->|"no"| R["Refuse and log"]
+    C -->|"yes"| T["Run the tool"]
     T --> AU["Audit record"]
     AU --> L
     R --> L
-    L -->|"answers"| G{"Is every amount and<br/>account number from<br/>a tool result?"}
-    G -->|"no"| X["Rejected,<br/>try again"]
-    X --> L
-    G -->|"yes"| OUT["Reply shown"]
+    L -->|"answers"| G{"Facts real?"}
+    G -->|"no"| L
+    G -->|"yes"| OUT["Show reply"]
 ```
+
+1. **Strip secrets.** Card numbers, PINs and passwords are removed before the model sees the message.
+2. **Model.** It either answers or asks for a tool.
+3. **Allowed?** The tool must be on this role's list. If not, the call is refused and logged.
+4. **Run the tool.** It runs as the logged-in user, through the same code the buttons use, and writes an audit record.
+5. **Facts real?** Every amount and account number in the reply must come from a tool result. If not, the reply is rejected and the model tries again.
 
 It stops after six steps. Each role gets its own tool list, and a tool that is not on the list does not exist:
 
@@ -83,15 +90,17 @@ It stops after six steps. Each role gets its own tool list, and a tool that is n
 
 ```mermaid
 flowchart LR
-    Q["Question"] --> V["Search by meaning<br/>pgvector"]
-    Q --> K["Search by keywords<br/>Postgres full text"]
-    V --> M["Merge the rankings"]
+    Q["Question"] --> V["Meaning search"]
+    Q --> K["Keyword search"]
+    V --> M["Merge"]
     K --> M
-    M --> T["Best five sections"]
-    T --> L["Model answers only<br/>from those sections"]
-    L --> Y["Answer, with the<br/>document and section"]
-    L --> N["Not covered: says so"]
+    M --> T["Top 5"]
+    T --> L["Model"]
+    L --> Y["Cited answer"]
+    L --> N["Not covered"]
 ```
+
+The question is searched twice: by meaning (pgvector) and by keywords (Postgres full text). The two rankings are merged with reciprocal rank fusion, and the best five sections go to the model. It answers only from those sections and names the document, or says the documents do not cover it.
 
 Two searches, because each misses what the other finds. Meaning catches different wording. Keywords catch exact terms, like the name of a fee.
 
@@ -99,18 +108,20 @@ Two searches, because each misses what the other finds. Meaning catches differen
 
 ```mermaid
 flowchart TD
-    T["Customer sends money"] --> V["Check ownership, balance,<br/>frozen accounts, daily limit"]
-    V --> F["Collect six facts<br/>about the transfer"]
+    T["Send money"] --> V["Basic checks"]
+    V --> F["Six facts"]
     F --> S{"Risk score"}
-    S -->|"below 0.50"| D["Money moves"]
-    S -->|"0.50 or more"| H["Held. No money moves."]
-    H --> E{"Employee decides"}
-    E -->|"approve"| A["Balance checked again,<br/>money moves"]
+    S -->|"low"| D["Money moves"]
+    S -->|"high"| H["Held"]
+    H --> E{"Employee"}
+    E -->|"approve"| A["Money moves"]
     E -->|"reject"| C["Cancelled"]
-    A --> LB["The decision becomes<br/>a training label"]
+    A --> LB["Training label"]
     C --> LB
-    LB --> TR["Admin trains a new model,<br/>compares it with the rules,<br/>then decides to switch"]
+    LB --> TR["Admin retrains"]
 ```
+
+**Basic checks:** ownership, balance, frozen accounts and the daily limit. A score of 0.50 or more holds the transfer and no money moves. On approval the balance is checked again before it moves. Every employee decision becomes a label the next model learns from.
 
 The six facts: share of the balance, size, new payee, transfers in the last hour, how far from the customer's usual amount, and an empty receiving account. Fixed rules score by default. An admin can train a logistic regression and switch it on, and training never switches a model on by itself. If a model cannot score, the rules take over, so a broken model never stops transfers.
 
@@ -118,12 +129,14 @@ The six facts: share of the balance, size, new payee, transfers in the last hour
 
 ```mermaid
 flowchart TD
-    Q["Visitor asks on the home page"] --> P{"About an account?<br/>A fixed pattern decides,<br/>not a model"}
-    P -->|"no"| A["Answer from the<br/>policy documents"]
-    P -->|"yes"| I["Log in, or verify<br/>with email and PIN"]
+    Q["Visitor asks"] --> P{"About an account?"}
+    P -->|"no"| A["Policy answer"]
+    P -->|"yes"| I["Prove who you are"]
     I -->|"password"| F["Full session"]
-    I -->|"PIN"| L["10 minutes: look and<br/>freeze a card only"]
+    I -->|"PIN"| L["Limited session"]
 ```
+
+A fixed pattern, not a model, decides whether a question is about an account. A password gives a full session. A PIN gives ten minutes to look at accounts and freeze a card, nothing else.
 
 The PIN has its own form and goes straight to the bank's check. It is never part of a chat message and never reaches a model. A PIN is weaker than a password, so it buys a smaller session.
 
