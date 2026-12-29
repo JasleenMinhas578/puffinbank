@@ -25,6 +25,9 @@
 | **Renee** (admin) | Open **Fraud model** | Train a model, compare it with the fixed rules, switch it on or off. |
 | Nobody (logged out) | Ask the home page chat "What is my balance?" | It asks you to log in or verify with a PIN first. |
 
+![A customer's accounts](docs/screenshots/accounts.jpg)
+*A customer's accounts, statement and transfer form.*
+
 | | |
 |---|---|
 | ![Assistant](docs/screenshots/assistant.jpg) The assistant refusing an attack, with what decided the reply | ![Fraud review](docs/screenshots/fraud-review.jpg) A held transfer, with the reasons |
