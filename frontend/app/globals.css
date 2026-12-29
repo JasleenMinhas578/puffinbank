@@ -654,3 +654,13 @@ p { max-width: 70ch; }
 .pinform .hint { margin: 0; }
 .pinform__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .bubble:has(.pinform) { max-width: 100%; }
+
+/* Showing and hiding the details panel: a labelled button in the chat header, and a close button on the panel itself. */
+.chat__tools { align-items: center; }
+.chat__toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.25rem; padding: 0 var(--space-3); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; background: none; color: inherit; border: 1.5px solid var(--color-on-black-muted); border-radius: var(--radius-pill); cursor: pointer; transition: background var(--duration) var(--ease); }
+.chat__toggle:hover { background: var(--color-plumage); }
+.chat__toggle:focus-visible { outline-color: var(--color-on-black); }
+.hood__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.hood__hide { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: calc(-1 * var(--space-2)); background: none; border: 0; border-radius: var(--radius-pill); color: inherit; cursor: pointer; }
+.hood__hide:hover { background: var(--color-ground); }
+.hood .hood__head + .hood__lede { margin-top: var(--space-1); }

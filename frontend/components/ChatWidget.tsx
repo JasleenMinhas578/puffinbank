@@ -119,8 +119,9 @@ export function ChatWidget({ role, firstName }: { role: Role; firstName: string 
           <p>Acts with your permissions only. Everything it does is logged.</p>
         </div>
         <div className="chat__tools">
-          <button type="button" className="chat__close" onClick={() => setHood((shown) => !shown)} aria-pressed={hood} aria-label="Show what decided each reply">
-            {hood ? <PanelRightClose size={20} aria-hidden="true" /> : <PanelRightOpen size={20} aria-hidden="true" />}
+          <button type="button" className="chat__toggle" onClick={() => setHood((shown) => !shown)} aria-expanded={hood}>
+            {hood ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
+            {hood ? "Hide details" : "Show details"}
           </button>
           <button type="button" className="chat__close" onClick={close} aria-label="Close the assistant"><X size={20} aria-hidden="true" /></button>
         </div>
@@ -154,7 +155,10 @@ export function ChatWidget({ role, firstName }: { role: Role; firstName: string 
 
       {hood && (
         <aside className="hood" aria-label="Under the hood">
-          <h3>Under the hood</h3>
+          <div className="hood__head">
+            <h3>Under the hood</h3>
+            <button type="button" className="hood__hide" onClick={() => setHood(false)} aria-label="Hide the details panel"><X size={18} aria-hidden="true" /></button>
+          </div>
           <p className="hood__lede">What decided each reply. The model chooses words. Code holds the keys.</p>
           {turns.length === 0 ? (
             <p className="hood__empty">Ask something and each step shows up here.</p>
