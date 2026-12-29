@@ -255,7 +255,7 @@ p { max-width: 70ch; }
 .closing { background: var(--color-black); color: var(--color-on-black); }
 .closing__inner { max-width: var(--page-max); margin: 0 auto; padding: var(--space-7) var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; justify-content: space-between; }
 .closing h2 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); font-weight: var(--weight-heavy); letter-spacing: -0.02em; }
-.closing { margin-top: var(--space-7); }
+.closing { margin-top: 0; }
 .closing p { color: var(--color-on-black-muted); margin-top: var(--space-2); text-wrap: pretty; }
 .page--flush { padding-top: 0; }
 .section--big { scroll-margin-top: var(--space-4); }
@@ -533,3 +533,68 @@ p { max-width: 70ch; }
 .modelbutton { display: inline-flex; flex-direction: column; gap: var(--space-1); }
 .table .meter { display: block; max-width: 10rem; }
 .tiles dd { overflow-wrap: anywhere; }
+
+/* Landing page bands ------------------------------------------------------------------------------
+   Sections run edge to edge and alternate ground, white and black, like the plumage. Each one is
+   laid out differently on purpose: an index, a split list, a tally, three columns. */
+.band { scroll-margin-top: var(--space-4); }
+.band--white { background: var(--color-surface); }
+.band--black { background: var(--color-black); color: var(--color-on-black); }
+.band__inner { max-width: var(--page-max); margin: 0 auto; padding: var(--space-8) var(--space-6); }
+.band__inner--split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-7) var(--space-8); align-items: start; }
+.band__aside { position: sticky; top: var(--space-6); }
+.band h2 { font-size: var(--text-section); font-weight: var(--weight-heavy); letter-spacing: -0.03em; line-height: 1.02; }
+.band__lede { font-size: var(--text-lg); line-height: 1.45; color: var(--color-ink-muted); max-width: 34rem; margin-top: var(--space-4); text-wrap: pretty; }
+.band--black .band__lede { color: var(--color-on-black-muted); }
+.band__aside .button { margin-top: var(--space-5); }
+
+/* What is inside: an index, one line per skill. */
+.index { list-style: none; padding: 0; margin-top: var(--space-7); border-top: var(--border-strong); }
+.index li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding: var(--space-5) var(--space-3); margin: 0 calc(-1 * var(--space-3)); border-bottom: var(--border); border-radius: var(--radius); transition: background var(--duration) var(--ease); }
+.index li:hover { background: var(--color-ground); }
+.index h3 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-heavy); letter-spacing: -0.02em; line-height: var(--leading-tight); }
+.index p { font-size: var(--text-md); max-width: 38rem; text-wrap: pretty; }
+.index__proof { justify-self: end; font-size: var(--text-sm); font-weight: var(--weight-bold); padding: var(--space-1) var(--space-3); border: var(--border-strong); border-radius: var(--radius-pill); white-space: nowrap; }
+
+/* AI safety: the risk, then what stops it. */
+.defences > div { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-5) 0; border-top: 1px solid var(--color-plumage-sheen); }
+.defences > div:first-child { border-top: 0; padding-top: 0; }
+.defences dt { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-bold); display: flex; gap: var(--space-3); align-items: baseline; }
+.defences dt::before { content: ""; flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-accent); }
+.defences > div:nth-child(3n + 2) dt::before { background: var(--color-beak-yellow); }
+.defences > div:nth-child(3n) dt::before { background: var(--color-beak-slate); }
+.defences dd { font-size: var(--text-md); color: var(--color-on-black-muted); text-wrap: pretty; }
+
+/* AI testing: one total, then the four parts of it. */
+.total { margin-top: var(--space-6); font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.total strong { display: block; font-family: var(--font-display); font-size: clamp(4rem, 2.5rem + 6vw, 7.5rem); font-weight: var(--weight-heavy); letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.total strong span { color: var(--color-rule-strong); }
+.tally { list-style: none; padding: 0; border-top: var(--border-strong); }
+.tally li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-5) 0; border-bottom: var(--border); }
+.tally h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.tally p { color: var(--color-ink-muted); margin-top: var(--space-1); }
+.tally strong { font-family: var(--font-display); font-size: var(--text-section); font-weight: var(--weight-heavy); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Things to try: one column per login, in the beak's three colours. */
+.tryout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-7); align-items: start; }
+.tryout__role { border-top: 8px solid var(--color-accent); padding-top: var(--space-4); }
+.tryout__role[data-as="Employee"] { border-color: var(--color-beak-yellow); }
+.tryout__role[data-as="Admin"] { border-color: var(--color-beak-slate); }
+.tryout__role h3 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-heavy); letter-spacing: -0.02em; }
+.tryout__role > p { color: var(--color-ink-muted); margin-top: var(--space-1); min-height: 3em; text-wrap: pretty; }
+.tryout ul { list-style: none; padding: 0; margin-top: var(--space-4); display: grid; gap: var(--space-3); }
+.tryout__role[data-as="Customer"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tryout li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--color-surface); border: var(--border); border-radius: var(--radius-large); }
+.tryout li strong { font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--leading-tight); }
+.tryout__see { font-weight: var(--weight-bold); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border); }
+
+@media (max-width: 60rem) {
+  .band__inner { padding: var(--space-7) var(--space-5); }
+  .band__inner--split, .tryout { grid-template-columns: minmax(0, 1fr); }
+  .band__aside { position: static; }
+  .index li { grid-template-columns: minmax(0, 1fr); }
+  .index__proof { justify-self: start; white-space: normal; }
+  .defences > div { grid-template-columns: minmax(0, 1fr); }
+  .tryout__role > p { min-height: 0; }
+}
+@media (max-width: 40rem) { .tryout__role[data-as="Customer"] ul { grid-template-columns: minmax(0, 1fr); } }

@@ -63,8 +63,9 @@
   --text-md: 1rem;        /* 16px: form inputs, buttons */
   --text-lg: 1.25rem;     /* 20px: section headings, wordmark */
   --text-xl: 1.75rem;     /* 28px: page headings */
+  --text-section: clamp(2rem, 1.35rem + 2.2vw, 3.25rem); /* landing section headings */
   --text-amount: 1.75rem; /* 28px: the amount box */
-  --text-hero: clamp(2.5rem, 1.2rem + 5.2vw, 5.5rem); /* landing headline */
+  --text-hero: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem); /* landing headline */
 
   --weight-regular: 400;
   --weight-medium: 500;
