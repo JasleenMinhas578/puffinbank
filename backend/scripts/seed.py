@@ -71,7 +71,7 @@ FUNDS = [
 ]
 
 TABLES = (
-    "fraud_models, investment_orders, holdings, funds, "
+    "revoked_tokens, support_chat_requests, fraud_models, investment_orders, holdings, funds, "
     "llm_calls, audit_log, pending_approvals, disputes, fraud_alerts, "
     "transactions, cards, accounts, users"
 )

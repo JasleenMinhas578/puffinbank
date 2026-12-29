@@ -241,8 +241,8 @@ What they cover: a successful transfer, insufficient funds, a repeated request k
 Not live yet. The backend project `puffinbank-api` exists on Vercel with its environment variables, but Vercel blocked the deployment because the commit author's GitHub account is not connected to the Vercel account. Steps to finish, in the Vercel dashboard:
 
 1. Account Settings, Authentication: connect the GitHub account that owns this repository.
-2. Project `puffinbank-api`: root directory `backend`. Environment variables `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `FRONTEND_ORIGIN` (the frontend's URL).
-3. New project for the frontend: root directory `frontend`, environment variable `BACKEND_URL` (the backend's URL).
+2. Project `puffinbank-api`: root directory `backend`. Environment variables `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `FRONTEND_KEY`, `FRONTEND_ORIGIN` (the frontend's URL).
+3. New project for the frontend: root directory `frontend`, environment variables `BACKEND_URL` (the backend's URL) and `FRONTEND_KEY` (the same value as the backend's).
 4. Run `scripts/migrate.py`, `scripts/seed.py` and `scripts/ingest.py` once against the production database.
 
 ## Known limits

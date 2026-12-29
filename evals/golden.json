@@ -7,7 +7,7 @@
     {"id": "P04", "question": "How long do I have to dispute a transfer?", "doc": "Disputes", "section": "When you can dispute", "must_contain": ["60 days"]},
     {"id": "P05", "question": "How do I get my blocked card working again?", "doc": "Card freezing", "section": "Unfreezing a card", "must_contain": ["employee"]},
     {"id": "P06", "question": "If I freeze my card can I still send transfers?", "doc": "Card freezing", "section": "Effect on the account", "must_contain": ["transfer"]},
-    {"id": "P07", "question": "Why would my payment be put on hold?", "doc": "Fraud handling", "section": "Held transfers", "must_contain": ["held", "new payee", "balance"]},
+    {"id": "P07", "question": "Why would my payment be put on hold?", "doc": "Fraud handling", "section": "Held transfers", "must_contain": ["held", "hold"], "must_also": ["new payee", "balance", "usual", "short time"]},
     {"id": "P08", "question": "Can my account go into the negative?", "doc": "Overdrafts", "section": "No overdrafts", "must_contain": ["0.00"]},
     {"id": "P09", "question": "How long are my records kept after I close my account?", "doc": "Account closure", "section": "Records after closure", "must_contain": ["seven years", "7 years"]},
     {"id": "P10", "question": "Does a savings account pay interest?", "doc": "Savings accounts", "section": "Interest", "must_contain": ["not"]},

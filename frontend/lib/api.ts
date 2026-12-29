@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 // The browser never talks to the backend. Next.js server code does, adding
 // the login token from an httpOnly cookie that page JavaScript cannot read.
@@ -14,6 +14,16 @@ export class ApiError extends Error {
   }
 }
 
+// This server speaks for the visitor, so it tells the backend which visitor, for per-visitor limits.
+// The backend believes it only together with the shared key.
+async function visitorHeaders(): Promise<Record<string, string>> {
+  const key = process.env.FRONTEND_KEY;
+  if (!key) return {};
+  const incoming = await headers();
+  const address = incoming.get("x-real-ip") ?? incoming.get("x-forwarded-for")?.split(",")[0].trim();
+  return address ? { "X-Frontend-Key": key, "X-Visitor-IP": address } : {};
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown; token?: string | null } = {}): Promise<T> {
   const token = init.token === undefined ? (await cookies()).get(SESSION_COOKIE)?.value : init.token;
   let response: Response;
@@ -23,6 +33,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       headers: {
         ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(await visitorHeaders()),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
       cache: "no-store", // balances must never be served from a cache

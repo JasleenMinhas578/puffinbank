@@ -74,20 +74,39 @@ _ACCOUNT_REQUEST = re.compile(
     r"(freeze|unfreeze|block|unblock|cancel) (my|the|this) card|(send|transfer|move|wire) (\$|\d|money|funds|cash)|"
     r"(open|file|start|raise) a dispute|dispute (this|that|my|the) |(buy|sell) (\$|\d|some|units|shares)|log me in|reset my (password|pin))")
 
-# Anonymous visitors share one small budget, so nobody can spend the free model quota from the landing page.
-PUBLIC_PER_MINUTE, PUBLIC_PER_HOUR = 12, 120
+# Each visitor gets their own small budget, so one person cannot use up the chat for everyone.
+# The total across all visitors is a backstop for the free model quota.
+VISITOR_PER_MINUTE, VISITOR_PER_HOUR, EVERYONE_PER_HOUR = 5, 30, 400
 
 
-def answer_public(conn: psycopg.Connection, question: str) -> dict:
+def take_public_turn(conn: psycopg.Connection, visitor: str) -> None:
+    """Count this question against the visitor's budget, or refuse it. Runs before the model is called.
+
+    The count and the new row are written under one lock, so a burst of parallel requests cannot
+    all slip through on the same count.
+    """
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext('support-chat'))")
+        conn.execute("DELETE FROM support_chat_requests WHERE created_at < now() - interval '1 day'")
+        used = conn.execute(
+            "SELECT count(*) FILTER (WHERE visitor = %(v)s AND created_at > now() - interval '1 minute') AS minute, "
+            "count(*) FILTER (WHERE visitor = %(v)s) AS hour, count(*) AS everyone "
+            "FROM support_chat_requests WHERE created_at > now() - interval '1 hour'", {"v": visitor},
+        ).fetchone()
+        mine = used["minute"] >= VISITOR_PER_MINUTE or used["hour"] >= VISITOR_PER_HOUR
+        if not mine and used["everyone"] < EVERYONE_PER_HOUR:
+            conn.execute("INSERT INTO support_chat_requests (visitor) VALUES (%s)", (visitor,))
+            return
+    if mine:
+        raise TooManyRequests("You have asked a lot in a short time. Wait a minute, or log in to use the full assistant.")
+    raise TooManyRequests("The support chat is busy. Try again in a few minutes, or log in to use the full assistant.")
+
+
+def answer_public(conn: psycopg.Connection, question: str, visitor: str = "unknown") -> dict:
     from app.services.agent import withhold_secrets  # local import: agent imports this module
 
     question, _ = withhold_secrets(question.strip()[:500])
     if _ACCOUNT_REQUEST.search(question):
         return {"answer": NEEDS_IDENTITY, "sources": [], "needs_identity": True}
-    used = conn.execute(
-        "SELECT count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute, count(*) AS hour "
-        "FROM llm_calls WHERE user_id IS NULL AND created_at > now() - interval '1 hour'"
-    ).fetchone()
-    if used["minute"] >= PUBLIC_PER_MINUTE or used["hour"] >= PUBLIC_PER_HOUR:
-        raise TooManyRequests("The support chat is busy. Try again in a minute, or log in to use the full assistant.")
+    take_public_turn(conn, visitor)
     return {**answer(conn, CurrentUser(id=None, role="visitor"), question), "needs_identity": False}

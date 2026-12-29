@@ -9,7 +9,7 @@ looking up a session. It carries the user's ID and role and expires.
 """
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import bcrypt
 import jwt
@@ -29,6 +29,9 @@ class CurrentUser:
     # True when the person verified with a PIN, not a password. They can look and freeze a card,
     # but moving money needs the full login.
     limited: bool = False
+    # The token's own id and expiry, so logging out can cancel exactly this token.
+    token_id: str | None = None
+    expires: datetime | None = None
 
 
 def hash_password(password: str) -> str:
@@ -50,6 +53,7 @@ def create_token(user_id: UUID, role: str, limited: bool = False, minutes: int |
         "role": role,
         "iat": now,
         "exp": now + timedelta(minutes=minutes or settings.token_minutes),
+        "jti": uuid4().hex,
     }
     if limited:
         payload["limited"] = True
@@ -58,7 +62,8 @@ def create_token(user_id: UUID, role: str, limited: bool = False, minutes: int |
 
 def read_token(token: str) -> CurrentUser:
     try:
-        payload = jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
-        return CurrentUser(id=UUID(payload["sub"]), role=payload["role"], limited=payload.get("limited") is True)
+        payload = jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM], options={"require": ["exp", "sub", "jti"]})
+        return CurrentUser(id=UUID(payload["sub"]), role=payload["role"], limited=payload.get("limited") is True,
+                           token_id=str(payload["jti"]), expires=datetime.fromtimestamp(payload["exp"], timezone.utc))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise NotAuthenticated("Your session is missing or has expired. Log in again.")

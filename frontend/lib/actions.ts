@@ -70,6 +70,10 @@ export async function askSupport(question: string): Promise<{ ok: true; text: st
 }
 
 export async function logout(): Promise<void> {
+  // Cancel the token on the server too, so a copy of it stops working. If that fails, still clear the cookie.
+  try {
+    await api("/auth/logout", { method: "POST" });
+  } catch { /* the cookie is removed either way */ }
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
 }

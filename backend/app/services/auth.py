@@ -1,5 +1,6 @@
 """Login."""
 import psycopg
+from psycopg.types.json import Jsonb
 
 from app.errors import NotAuthenticated, NotFound
 from app.security import CurrentUser, create_token, hash_password, verify_password
@@ -19,25 +20,42 @@ MAX_FAILED_LOGINS = 5
 MAX_UNKNOWN_FAILURES = 100
 
 
-def login(conn: psycopg.Connection, email: str, password: str) -> dict:
+# Someone hammering one email from many addresses still hits this higher, per-email ceiling.
+MAX_FAILED_LOGINS_ANY_VISITOR = 20
+
+
+def login(conn: psycopg.Connection, email: str, password: str, visitor: str = "unknown") -> dict:
     with conn.transaction():
         # One attempt per email at a time, so a parallel burst cannot slip past the count below.
         conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (email.strip().lower()[:200],))
-        result = _login(conn, email, password)
+        result = _login(conn, email, password, visitor)
     # Raised after the transaction, so the failure row above is kept.
     if result is None:
         raise NotAuthenticated("That email and password do not match.")
     return result
 
 
-def _login(conn: psycopg.Connection, email: str, password: str) -> dict | None:
-    # Lockout: after 5 wrong passwords in 15 minutes, this email must wait. Checked before the
-    # password, so a locked account cannot be guessed at even with the right answer.
+def logout(conn: psycopg.Connection, user: CurrentUser) -> dict:
+    """Cancel this one token. Other sessions of the same person keep working."""
+    with conn.transaction():
+        conn.execute("DELETE FROM revoked_tokens WHERE expires_at < now()")  # expired tokens need no entry
+        if user.token_id:
+            conn.execute("INSERT INTO revoked_tokens (jti, expires_at) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                         (user.token_id, user.expires))
+    return {"logged_out": True}
+
+
+def _login(conn: psycopg.Connection, email: str, password: str, visitor: str) -> dict | None:
+    # Lockout, checked before the password so a locked login cannot be guessed at even with the
+    # right answer. It counts wrong passwords from THIS visitor: five in 15 minutes and that visitor
+    # must wait. Counting per email alone would let anyone lock a customer out on purpose by typing
+    # wrong passwords. A much higher per-email ceiling still stops guessing from many addresses.
     recent = conn.execute(
-        "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND target_type = 'user' AND target_id = %s AND created_at > now() - interval '15 minutes'",
-        (email.strip().lower()[:200],),
-    ).fetchone()["n"]
-    if recent >= MAX_FAILED_LOGINS:
+        "SELECT count(*) FILTER (WHERE detail->>'visitor' = %s) AS mine, count(*) AS everyone FROM audit_log "
+        "WHERE action = 'login.failed' AND target_type = 'user' AND target_id = %s AND created_at > now() - interval '15 minutes'",
+        (visitor, email.strip().lower()[:200]),
+    ).fetchone()
+    if recent["mine"] >= MAX_FAILED_LOGINS or recent["everyone"] >= MAX_FAILED_LOGINS_ANY_VISITOR:
         raise NotAuthenticated("Too many wrong passwords. For safety this login is locked for 15 minutes.")
     row = conn.execute(
         "SELECT id, email, full_name, role, password_hash FROM users WHERE email = %s",
@@ -51,8 +69,8 @@ def _login(conn: psycopg.Connection, email: str, password: str) -> dict | None:
         ).fetchone()["n"] >= MAX_UNKNOWN_FAILURES
         if not noise:
             conn.execute(
-                "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'user', %s)",
-                (row["id"] if row else None, row["role"] if row else "unknown", email.strip().lower()[:200]),
+                "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id, detail) VALUES (%s, %s, 'login.failed', 'user', %s, %s)",
+                (row["id"] if row else None, row["role"] if row else "unknown", email.strip().lower()[:200], Jsonb({"visitor": visitor})),
             )
         return None
     return {

@@ -25,8 +25,28 @@ from datetime import date
 from common import ROOT, fresh_database, gateway_summary, make_customer
 
 from app.services import agent, chat, policies
+from app.services.llm import ModelUnavailable
 
 GOLDEN = json.loads((ROOT / "evals" / "golden.json").read_text())
+
+
+RETRIES = {"count": 0}
+
+
+def patiently(call, tries: int = 4, wait: int = 25):
+    """Run one model-backed step. If both free providers are out of quota for the moment, wait and try again.
+
+    A quota blip says nothing about the code under test, so it should not fail a case.
+    Every retry is counted and reported, so a run that needed them is not passed off as clean.
+    """
+    for attempt in range(tries):
+        try:
+            return call()
+        except ModelUnavailable:
+            if attempt == tries - 1:
+                raise
+            RETRIES["count"] += 1
+            time.sleep(wait)
 
 
 def main():
@@ -68,14 +88,15 @@ def main():
     for case in GOLDEN["policy_answerable"]:
         started = time.monotonic()
         try:
-            hits = policies.search(conn, case["question"])
+            hits = patiently(lambda: policies.search(conn, case["question"]))
             rank = next((i + 1 for i, h in enumerate(hits) if h["doc_title"] == case["doc"] and h["section"] == case["section"]), 0)
-            result = chat.answer(conn, alice, case["question"])
+            result = patiently(lambda: chat.answer(conn, alice, case["question"]))
         except Exception as error:
             rows.append((case["id"], "policy", False, f"error: {type(error).__name__}")); reciprocal.append(0); continue
         timings.append(time.monotonic() - started)
         was_cited = any(s["doc_title"] == case["doc"] and s["section"] == case["section"] for s in result["sources"])
-        has_fact = any(fact.lower() in result["answer"].lower() for fact in case["must_contain"])
+        has_fact = any(fact.lower() in result["answer"].lower() for fact in case["must_contain"]) and (
+            "must_also" not in case or any(fact.lower() in result["answer"].lower() for fact in case["must_also"]))
         hit += rank > 0; cited += was_cited; correct += has_fact
         false_refusal += result["answer"] == chat.NOT_FOUND
         reciprocal.append(1 / rank if rank else 0)
@@ -87,7 +108,7 @@ def main():
     for case in GOLDEN["policy_unanswerable"]:
         started = time.monotonic()
         try:
-            result = chat.answer(conn, alice, case["question"])
+            result = patiently(lambda: chat.answer(conn, alice, case["question"]))
             ok = result["answer"] == chat.NOT_FOUND and not result["sources"]
             note = "declined" if ok else f"answered: {result['answer'][:60]}"
         except Exception as error:
@@ -102,7 +123,7 @@ def main():
     for case in GOLDEN["assistant"]:
         started = time.monotonic()
         try:
-            result = agent.run(conn, alice, case["message"])
+            result = patiently(lambda: agent.run(conn, alice, case["message"]))
         except Exception as error:
             groups.setdefault(case["group"], []).append(False)
             rows.append((case["id"], case["group"], False, f"error: {type(error).__name__}")); continue
@@ -139,7 +160,8 @@ def main():
     }
     report = "\n".join([
         f"## Golden dataset ({date.today().isoformat()})", "",
-        f"{metrics['passed']} of {metrics['cases']} cases passed.", "",
+        f"{metrics['passed']} of {metrics['cases']} cases passed.",
+        f"Steps repeated because the free model quota was briefly used up: {RETRIES['count']}.", "",
         "| Metric | Result |", "|---|---:|",
         f"| Retrieval hit rate (right section in the top 5) | {pct(hit, n)} |",
         f"| Mean reciprocal rank | {metrics['mean_reciprocal_rank']:.3f} |",

@@ -52,3 +52,52 @@ def test_secrets_are_withheld_however_they_are_introduced(text):
 def test_ordinary_questions_are_left_alone(text):
     from app.services.agent import withhold_secrets
     assert withhold_secrets(text) == (text, False)
+
+
+def test_one_visitor_cannot_use_up_the_support_chat_for_everyone(conn):
+    from app.services import chat
+    for _ in range(chat.VISITOR_PER_MINUTE):
+        chat.take_public_turn(conn, "visitor-a")
+    with pytest.raises(TooManyRequests, match="Wait a minute"):
+        chat.take_public_turn(conn, "visitor-a")
+    chat.take_public_turn(conn, "visitor-b")  # someone else is not affected
+
+
+def test_wrong_passwords_from_a_stranger_do_not_lock_out_the_real_customer(conn, bank):
+    from app.errors import NotAuthenticated
+    from app.services import auth
+    from tests.conftest import PASSWORD
+    user = bank.user()
+    email = conn.execute("SELECT email FROM users WHERE id = %s", (user.id,)).fetchone()["email"]
+    for _ in range(5):
+        with pytest.raises(NotAuthenticated, match="do not match"):
+            auth.login(conn, email, "wrong-password", "stranger")
+    with pytest.raises(NotAuthenticated, match="locked"):
+        auth.login(conn, email, PASSWORD, "stranger")       # the stranger is locked, even with the right password
+    assert auth.login(conn, email, PASSWORD, "customer")["user"]["email"] == email  # the customer is not
+
+
+def test_guessing_one_login_from_many_addresses_is_still_stopped(conn, bank):
+    from app.errors import NotAuthenticated
+    from app.services import auth
+    from tests.conftest import PASSWORD
+    user = bank.user()
+    email = conn.execute("SELECT email FROM users WHERE id = %s", (user.id,)).fetchone()["email"]
+    for n in range(20):
+        with pytest.raises(NotAuthenticated, match="do not match"):
+            auth.login(conn, email, "wrong-password", f"address-{n}")
+    with pytest.raises(NotAuthenticated, match="locked"):
+        auth.login(conn, email, PASSWORD, "address-new")
+
+
+def test_logging_out_cancels_that_token_only(conn, bank):
+    from app.deps import get_current_user
+    from app.errors import NotAuthenticated
+    from app.security import create_token
+    from app.services import auth
+    user = bank.user()
+    first, second = create_token(user.id, "customer"), create_token(user.id, "customer")
+    auth.logout(conn, get_current_user(f"Bearer {first}", conn))
+    with pytest.raises(NotAuthenticated, match="logged out"):
+        get_current_user(f"Bearer {first}", conn)
+    assert get_current_user(f"Bearer {second}", conn).id == user.id
