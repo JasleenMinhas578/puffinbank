@@ -1,4 +1,4 @@
-# PuffinBank
+# 🐧 PuffinBank
 
 **A simulated bank with an AI assistant.** The assistant does real banking tasks, and the code around it decides what it is allowed to do.
 
@@ -6,16 +6,16 @@
 
 ![PuffinBank home page](docs/screenshots/landing.jpg)
 
-## What it shows
+## ✨ What it shows
 
 | | What it does | The idea behind it |
 |---|---|---|
-| **Assistant** | Checks balances, freezes cards, opens disputes, explains funds | The model picks words. Code holds the keys. |
-| **Policy answers** | Answers from the bank's own documents and names the source | Cite it, or say "I don't have that". |
-| **Fraud check** | Scores every transfer before money moves, holds the risky ones | A person makes the final call, and the model learns from it. |
-| **Oversight** | Red flags, model calls and an audit log nobody can edit | Everything the AI does leaves a record. |
+| 🤖 **Assistant** | Checks balances, freezes cards, opens disputes, explains funds | The model picks words. Code holds the keys. |
+| 📚 **Policy answers** | Answers from the bank's own documents and names the source | Cite it, or say "I don't have that". |
+| 🚨 **Fraud check** | Scores every transfer before money moves, holds the risky ones | A person makes the final call, and the model learns from it. |
+| 🔍 **Oversight** | Red flags, model calls and an audit log nobody can edit | Everything the AI does leaves a record. |
 
-## Try it in two minutes
+## 🚀 Try it in two minutes
 
 | Log in as | Do this | What happens |
 |---|---|---|
@@ -33,9 +33,9 @@
 | ![Assistant](docs/screenshots/assistant.jpg) The assistant refusing an attack, with what decided the reply | ![Fraud review](docs/screenshots/fraud-review.jpg) A held transfer, with the reasons |
 | ![Fraud model](docs/screenshots/fraud-model.jpg) The trained model next to the fixed rules | ![Oversight](docs/screenshots/oversight.jpg) Red flags and model calls |
 
-## How it works
+## 🧠 How it works
 
-### The big picture
+### 🗺️ The big picture
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
 
 One rule holds it together: **a person and the assistant go through the same service functions.** The assistant never touches the database, so it can never do more than the logged-in person could.
 
-### The assistant
+### 🤖 The assistant
 
 ```mermaid
 flowchart TD
@@ -79,7 +79,7 @@ It stops after six steps. Each role gets its own tool list, and a tool that is n
 | Employee | `search_policies` `list_held_transfers` `list_unfreeze_requests` | Approve or reject anything |
 | Admin | `search_policies` `list_audit_log` | Change anything |
 
-### Policy answers
+### 📚 Policy answers
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,7 @@ flowchart LR
 
 Two searches, because each misses what the other finds. Meaning catches different wording. Keywords catch exact terms, like the name of a fee.
 
-### The fraud check
+### 🚨 The fraud check
 
 ```mermaid
 flowchart TD
@@ -114,7 +114,7 @@ flowchart TD
 
 The six facts: share of the balance, size, new payee, transfers in the last hour, how far from the customer's usual amount, and an empty receiving account. Fixed rules score by default. An admin can train a logistic regression and switch it on, and training never switches a model on by itself. If a model cannot score, the rules take over, so a broken model never stops transfers.
 
-### The support chat
+### 💬 The support chat
 
 ```mermaid
 flowchart TD
@@ -127,7 +127,7 @@ flowchart TD
 
 The PIN has its own form and goes straight to the bank's check. It is never part of a chat message and never reaches a model. A PIN is weaker than a password, so it buys a smaller session.
 
-## Does it work?
+## ✅ Does it work?
 
 **The AI, on 39 hand-written cases** ([`evals/golden.json`](evals/golden.json), run against the real models):
 
@@ -154,7 +154,7 @@ The data is synthetic and the test set is small, so read this as "the pipeline w
 
 Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/results-chatbot.md`](evals/results-chatbot.md), [`evals/results-agent.md`](evals/results-agent.md).
 
-## What stops things going wrong
+## 🛡️ What stops things going wrong
 
 | Risk | Defence |
 |---|---|
@@ -167,7 +167,7 @@ Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/resu
 | Someone edits the history | The database refuses to change or delete audit rows. |
 | A stolen session | Logging out cancels the token on the server. |
 
-## Built with
+## 🛠️ Built with
 
 | Job | Choice |
 |---|---|
@@ -183,7 +183,7 @@ Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/resu
 
 Why each was chosen, what was rejected and what it cost: [DECISIONS.md](DECISIONS.md).
 
-## Run it yourself
+## 💻 Run it yourself
 
 <details>
 <summary>Local setup</summary>
@@ -254,14 +254,14 @@ Two Vercel projects connected to this repository. A push to `main` deploys both.
 
 </details>
 
-## Known limits
+## ⚠️ Known limits
 
 - The free model plans are small. When both run out, the assistant says it is unavailable.
 - The fraud model learns from synthetic history. The gradient-boosting model on the PaySim dataset from the original plan is not built.
 - Fund prices are fixed numbers. There is no market data.
 - The assistant remembers a conversation only while the page is open.
 
-## More
+## 📎 More
 
 [DECISIONS.md](DECISIONS.md) for the trade-offs, [PLAN.md](PLAN.md) for the original brief, [docs/](docs/) for the design documents, and [DESIGN.md](DESIGN.md) for the visual system.
 
