@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#111315"/>
+  <clipPath id="beak"><polygon points="12,14 54,32 12,50"/></clipPath>
+  <g clip-path="url(#beak)">
+    <rect x="12" y="14" width="42" height="18" fill="#f2542d"/>
+    <rect x="12" y="32" width="42" height="11" fill="#f6b93b"/>
+    <rect x="12" y="43" width="42" height="7" fill="#8fb1c9"/>
+  </g>
+</svg>

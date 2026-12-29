@@ -100,7 +100,7 @@ components:
   button-quiet:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
+    typography: "{typography.control}"
     rounded: "{rounded.pill}"
     padding: "0.25rem 0.75rem"
     height: "2.25rem"
@@ -277,8 +277,10 @@ Plain, solid pills that say what will happen.
 - **Shape:** full pill (999px), 2.75rem tall, padding 0.5rem by 1.5rem, bold 1rem text.
 - **Primary:** Beak Orange fill with Back Black text and a matching orange border. One per form or decision. The label names the result, with the amount when there is one ("Send $250.00", "Approve transfer").
 - **Hover / Focus:** hover deepens the orange over 160ms. Focus shows a 3px Back Black outline set 2px off the button; on black fields the outline is white. Pressing moves the button down 1px.
-- **Quiet:** white fill, Back Black text, 1px Field Edge border that turns black on hover. 2.25rem tall with body-size text. Used for the second choice in a pair ("Reject transfer"), for "Load the page again", and for example questions.
-- **Small:** a primary button at the quiet button's size, for decisions inside table rows.
+- **Quiet:** white fill, Back Black text, 1px Field Edge border that turns black on hover. The same size as the primary button: quiet is a colour, not a size. Used for the second choice in a pair ("Reject transfer") and for "Load the page again".
+- **Small:** 2.25rem tall with 0.9375rem text, for dense places only: table rows, paging, example-question chips, the card control. Works with either colour.
+- **Outline on black:** the hero's second action ("See what is inside") is a transparent pill with a 2px white border and a down arrow, the same height as the orange button beside it. It fills white on hover.
+- **Round launcher:** signed in, the assistant opens from a 3.5rem round black button with a chat icon, bottom right. On the home page the launcher keeps its label ("Chat with support").
 - **Full width:** the submit button at the foot of a form panel spans the panel.
 - **Disabled:** 55% opacity and a "not allowed" cursor. While work is in progress the label changes to say so ("Sending…").
 - **Link button:** an action that reads as an underlined text link ("Log out") in the top bar.
@@ -324,7 +326,7 @@ The signature field, modelled on the boxed figure on a cheque.
 ### Navigation
 - **Top bar:** a full-width Back Black bar at least 4rem tall, with the beak line beneath it. Left to right: the wordmark with its small triangular beak, the page links, then the demo notice, the person's name and role, and "Log out".
 - **Links:** medium-weight Quiet White text that turns white on hover. The current page is a white pill with bold black text.
-- **Demo notice:** a small outlined pill that always reads "Fictional demo, synthetic data".
+- **Demo notice:** a small outlined pill that always reads "Simulated bank with an AI assistant".
 - **Mobile:** the bar's contents wrap onto more lines; nothing is hidden behind a menu.
 
 ### Conversation log
@@ -350,7 +352,7 @@ Three stacked links on the black hero, in orange, yellow and slate, each with a 
 - **Do** make anything pressable a pill, and keep controls 2.75rem tall (2.25rem inside table rows).
 - **Do** give every page real loading, empty and error states in plain, specific words.
 - **Do** keep text contrast at WCAG 2.2 AA and show the 3px focus outline on every control (black on light, white on black).
-- **Do** keep the "Fictional demo, synthetic data" notice visible in the top bar.
+- **Do** keep the "Simulated bank with an AI assistant" notice visible in the top bar.
 
 ### Don't:
 - **Don't** use gradients, glass, blur, glow, shadows or decorative blobs.

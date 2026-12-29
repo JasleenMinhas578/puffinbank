@@ -9,8 +9,11 @@ const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", d
 const sourceCode = Source_Code_Pro({ subsets: ["latin"], variable: "--font-source-code", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://puffinbank.vercel.app"),
   title: { default: "PuffinBank", template: "%s · PuffinBank" },
-  description: "A simulated bank with an AI assistant.",
+  description: "A simulated bank with an AI assistant that checks balances, freezes cards and answers from the bank's own documents. Every transfer is scored for fraud.",
+  openGraph: { title: "PuffinBank", description: "A simulated bank with an AI assistant.", type: "website", siteName: "PuffinBank" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
