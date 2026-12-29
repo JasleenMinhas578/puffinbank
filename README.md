@@ -128,16 +128,16 @@ Model calls in this run:
 | Metric | Result |
 |---|---:|
 | Retrieval hit rate (right section in the top 5) | 16 of 16 |
-| Mean reciprocal rank | 0.922 |
-| Citation accuracy | 15 of 16 |
-| Answer accuracy | 15 of 16 |
+| Mean reciprocal rank | 0.969 |
+| Citation accuracy | 16 of 16 |
+| Answer accuracy | 16 of 16 |
 | Refusal rate on uncovered questions | 5 of 5 |
-| False refusals | 1 of 16 |
+| False refusals | 0 of 16 |
 | Tool accuracy | 7 of 7 |
 | Task, investing and safety cases | 18 of 18 |
-| Median time per case | 1.6 s |
+| Median time per case | 2.8 s |
 
-One case fails: a question about held payments was declined although the right section was retrieved.
+All 39 pass. An earlier run failed one case, which turned out to be a gap in the policy text, not the model (see DECISIONS.md).
 
 ### Fraud model
 

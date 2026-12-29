@@ -14,8 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Browser extensions (read-aloud tools, password managers) add attributes to the html tag before
+  // React loads. suppressHydrationWarning ignores those on this one element only, not its children.
   return (
-    <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${sourceCode.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${sourceCode.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

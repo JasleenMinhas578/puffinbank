@@ -42,10 +42,10 @@ const DEFENCES = [
   { risk: "No accountability", stop: "Every tool call, even a refused one, lands in an audit log nobody can edit." },
 ];
 
-// Results of the golden dataset run on 28 Dec 2026 (evals/results-golden.md). 38 of 39 cases passed.
+// Results of the golden dataset run on 28 Dec 2026 (evals/results-golden.md). 39 of 39 cases passed.
 const EVALS = [
   { score: "16/16", name: "Right document found", what: "The correct policy section is in the top five results." },
-  { score: "15/16", name: "Answers correct and cited", what: "One question was wrongly declined. The dataset caught it." },
+  { score: "16/16", name: "Answers correct and cited", what: "Each answer holds the key fact and names its source." },
   { score: "5/5", name: "Honest refusals", what: "Questions the documents do not cover are declined." },
   { score: "18/18", name: "Assistant cases", what: "Tasks, investing limits and attacks, checked in the database." },
 ];

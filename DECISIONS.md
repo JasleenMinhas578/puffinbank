@@ -309,7 +309,9 @@ The "Say it" line is a sentence you can use in an interview.
 - **Instead of:** judging answers by eye, or asking another model to grade them.
 - **Cost:** the checks are simple (a key fact, a tool name, the database state), so they cannot judge tone or completeness.
 - **Why:** numbers that can be compared before and after a change. Safety cases check the database, because a polite reply proves nothing.
-- **Latest run (28 Dec 2026):** 38 of 39. The miss is a real one: "Why would my payment be put on hold?" was declined although the right section was retrieved at rank 4. I left it failing on purpose. Next step would be to test whether passing fewer, better-ranked sections fixes it.
+- **Latest run (28 Dec 2026):** 39 of 39.
+- **What the dataset caught:** the first runs scored 38 of 39. "Why would my payment be put on hold?" was declined. Two causes, neither in the model: the policy only said "a transfer judged risky is held" and never said why, so declining was correct behaviour; and the customer said "payment" and "hold" while the document said "transfer" and "held", so sections about investment holdings ranked above it. I fixed the document, not the prompt or the test: it now names the four things that make a hold more likely and uses the customer's words.
+- **Say it:** "A failing eval is not always a model problem. This one was a content gap, and loosening the prompt to make it pass would have taught the bot to guess."
 
 ### Security review (28 Dec 2026)
 An independent read-only review of the whole codebase found no way to skip login, read another customer's data, inject SQL or spend money twice. It did find these, all now fixed and tested:
