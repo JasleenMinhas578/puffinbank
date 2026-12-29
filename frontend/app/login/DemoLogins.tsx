@@ -30,7 +30,7 @@ export function DemoLogins() {
                   <form action={action}>
                     <input type="hidden" name="email" value={demo.email} />
                     <input type="hidden" name="password" value={DEMO_PASSWORD} />
-                    <button type="submit" className="button button--quiet" disabled={pending}>
+                    <button type="submit" className="button button--quiet button--small demo__login" disabled={pending}>
                       Log in as {demo.name.split(" ")[0]}
                     </button>
                   </form>

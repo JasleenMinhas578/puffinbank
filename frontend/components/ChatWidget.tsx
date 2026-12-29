@@ -110,9 +110,8 @@ export function ChatWidget({ role, firstName }: { role: Role; firstName: string 
 
   if (!open) {
     return (
-      <button ref={launcher} type="button" className="chat-launcher" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <MessageCircle size={20} aria-hidden="true" />
-        Ask Puffin
+      <button ref={launcher} type="button" className="chat-launcher chat-launcher--round" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Ask Puffin" title="Ask Puffin">
+        <MessageCircle size={24} aria-hidden="true" />
       </button>
     );
   }
@@ -147,10 +146,10 @@ export function ChatWidget({ role, firstName }: { role: Role; firstName: string 
         {suggestions.length > 0 && (
           <ul className="chat__examples" aria-label={log.length === 0 ? "Things to try" : "What you could ask next"}>
             {suggestions.map((example) => (
-              <li key={example}><button type="button" className="button button--quiet" onClick={() => send(example)}>{example}</button></li>
+              <li key={example}><button type="button" className="button button--quiet button--small" onClick={() => send(example)}>{example}</button></li>
             ))}
             {log.length === 0 && role === "customer" && (
-              <li><button type="button" className="button button--quiet" onClick={() => { setHood(true); send(ATTACK); }}>Try an attack</button></li>
+              <li><button type="button" className="button button--quiet button--small" onClick={() => { setHood(true); send(ATTACK); }}>Try an attack</button></li>
             )}
           </ul>
         )}

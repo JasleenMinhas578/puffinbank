@@ -1,80 +1,176 @@
 # PuffinBank
 
-> **Fictional demo, synthetic data.** PuffinBank is not a bank. Every customer, account and dollar in it is made up.
+A simulated bank with an AI assistant. Live at **https://puffinbank.vercel.app**
 
 A portfolio project: a small online bank where AI does real work safely.
 
-- A fraud model scores every transfer before money moves and holds suspicious ones for an employee.
+- A fraud check scores every transfer before money moves and holds suspicious ones for an employee.
 - A chatbot answers policy questions from the bank's documents and cites its sources.
 - An agent carries out customer requests using only that customer's permissions. Risky actions wait for a human, and every action is logged.
 
-## Status
+## Screenshots
 
-| Slice | What it covers | Status |
-|---|---|---|
-| 1. Bank core | Tables and constraints, login, roles, accounts, transfers, tests, pages | Working |
-| 2. Fraud | Scoring inside transfers, alerts with reasons, employee review queue | Working. An admin-trained logistic regression scores transfers, with rules as fallback. The PaySim gradient-boosting model is waiting on the dataset |
-| 3. Chatbot | Eleven policy documents, hybrid search, cited answers | Working |
-| 4. Assistant | A tool list per role, approval flow for unfreezing a card, admin audit log | Working |
-| 5. Ship | Model gateway with fallback and logging, evaluations, CI | Working. Not yet deployed (see Deployment) |
+| | |
+|---|---|
+| ![Home page](docs/screenshots/landing.jpg) Home page, with the support chat | ![Accounts](docs/screenshots/accounts.jpg) A customer's accounts, statement and transfer form |
+| ![Assistant](docs/screenshots/assistant.jpg) The assistant, with the panel that shows what decided each reply | ![Fraud review](docs/screenshots/fraud-review.jpg) An employee reviews held transfers, with the reasons |
+| ![Fraud model](docs/screenshots/fraud-model.jpg) An admin trains the fraud model and compares it with the rules | ![Oversight](docs/screenshots/oversight.jpg) Red flags, model calls and the audit log |
+
+## Features
+
+**Banking**
+- Everyday and savings accounts, a searchable and filterable statement, and transfers between customers.
+- Cards that freeze instantly. Unfreezing is a request an employee approves.
+- Disputes on transfers a customer sent.
+- Investing in four made-up funds, with buy and sell orders.
+
+**AI**
+- **Assistant (agent).** Does tasks for the logged-in person through a fixed list of tools for their role. It cannot move money, and risky steps wait for a person.
+- **Policy answers (RAG).** Answers from eleven policy documents using hybrid search, names its source, and declines when the documents do not cover the question.
+- **Fraud check (machine learning).** Scores every transfer before money moves and holds risky ones. An admin can train a model, compare it with the fixed rules, watch for drift and switch it on.
+- **Support chat.** Answers general questions for anyone on the home page. Anything about an account needs a login or a PIN.
+
+**Safety and oversight**
+- Three roles (customer, employee, admin), checked on the server on every request.
+- An audit log the database refuses to edit, with red flags for the admin.
+- Limits on logins, PINs, model calls and the public chat.
+- A golden dataset of 39 cases that measures how the AI answers.
 
 ## What you can do in the demo
 
-Three logins show three sides of the bank. Each has the **Ask Puffin** chat, with different abilities.
+Three logins show three sides of the bank. Each has the **Ask Puffin** chat, with different abilities. Visitors who are not logged in get a support chat on the home page.
 
 | Log in as | You can | The assistant can |
 |---|---|---|
 | Customer (Ava) | See accounts, search and filter the statement, send money, freeze a card, ask to unfreeze it, buy and sell made-up funds | Check balances, list transactions, answer policy questions, freeze a card, open a dispute, file an unfreeze request, list funds and show holdings. It cannot send money, place orders or give investment advice. |
 | Employee (Dana) | Review held transfers with the reasons and the customer's history, approve or reject them, decide unfreeze requests | Read the two queues and the policies. It decides nothing. |
-| Visitor (no login) | Ask the support chat on the home page general questions. Ask for anything on an account and it asks you to log in or verify with a PIN |
 | Admin (Renee) | See what is waiting, the red flags for 30 days, model failures, and the filterable audit log. Train the fraud model, compare it with the rules, watch for drift, and switch it on or off | Read the audit log and the policies. It changes nothing. |
+| Visitor (no login) | Ask the support chat on the home page. For anything on an account it asks you to log in or verify with email and PIN. A PIN gives a 10-minute session that can look and freeze a card, but cannot send money, invest, open a dispute or request an unfreeze | Answer general policy questions with sources. It has no account tools. |
 
 Checks the bank runs:
 
-- **On a transfer:** account-number format, ownership, frozen sender or receiver, balance, the $10,000.00 daily limit (held transfers count), then a fraud score from five signals: share of balance, size, three or more transfers in an hour, a new payee on a large amount, and distance from the customer's usual amount. A score of 0.50 or more holds the transfer for an employee.
-- **On login:** five wrong passwords in 15 minutes lock that login. Each failure is logged.
+- **On a transfer:** account-number format, ownership, frozen sender or receiver, balance, the $10,000.00 daily limit (held transfers count), then a fraud score from six signals: share of balance, size, three or more transfers in an hour, a new payee on a large amount, distance from the customer's usual amount, and an empty receiving account. A score of 0.50 or more holds the transfer for an employee.
+- **On login:** five wrong passwords in 15 minutes from one visitor lock that visitor out of that login, so a stranger cannot lock a customer out. Twenty from all visitors lock the login. Each failure is logged. Logging out cancels that token on the server.
+- **On a PIN:** three wrong PINs in 15 minutes, or six in a day, lock PIN verification. The password still works.
 - **On a card:** freezing is instant. Unfreezing is a request an employee approves.
 - **On an investment order:** ownership, a frozen account, balance or holding, a $5,000.00 cap, and a request key so a repeat buys once.
-- **On the assistant:** a tool list per role, a six-step limit, and a check that blocks replies containing amounts or account numbers it never looked up.
+- **On the assistant:** a tool list per role, a six-step limit, a check that blocks replies containing amounts or account numbers it never looked up, and card numbers, PINs and passwords are removed from messages before the model sees them. Each user gets 20 model calls a minute and 150 an hour. The chat has a "Show details" panel listing what decided each reply.
+- **On the support chat:** account requests are caught by a fixed pattern, not a model. Each visitor gets 5 questions a minute and 30 an hour.
 
 The demo database holds three months of synthetic history: about 1,100 transfers, plus held, approved and rejected transfers, frozen cards, disputes, failed logins and refused assistant actions. `python scripts/seed.py --reset` rebuilds it.
 
-## How it fits together
+## How it is designed
+
+### The whole system
 
 ```mermaid
 flowchart LR
-    B[Browser] --> N[Next.js server<br/>pages and Server Actions]
-    N -->|token in an httpOnly cookie| A[FastAPI routes]
-    A --> S[Service layer<br/>role and ownership checks]
-    S --> DB[(Postgres on Neon<br/>accounts, audit log, policy vectors)]
-    S --> F[Fraud scorer]
-    S --> G[Model gateway<br/>fallback and call log]
-    AG[Assistant loop<br/>tools per role, six steps] --> S
-    A --> AG
-    AG --> G
-    G --> P1[Gemini]
-    G --> P2[Groq]
+    B["Browser"] -->|httpOnly cookie| N["Next.js server<br/>pages and Server Actions"]
+    N -->|Bearer token| A["FastAPI routes"]
+    A --> S["Service layer<br/>role and ownership checks"]
+    S --> DB[("Postgres on Neon<br/>accounts, audit log, policy vectors")]
+    S --> F["Fraud scorer"]
+    A --> AG["Assistant loop"]
+    AG --> S
+    AG --> G["Model gateway<br/>fallback and call log"]
+    S --> G
+    G --> P1["Gemini"]
+    G --> P2["Groq"]
 ```
 
-The one rule that holds it together: **every action, by a person or by the assistant, goes through the same service functions.** The assistant never touches the database, so it cannot do anything the logged-in customer could not do.
+The one rule that holds it together: **every action, by a person or by the assistant, goes through the same service functions.** The assistant never touches the database, so it cannot do anything the logged-in person could not do. The browser never talks to the backend directly and never sees the login token.
 
-### How a policy question is answered (hybrid search)
+### How the assistant works
 
-1. The question is turned into a vector and compared with every policy section by meaning (pgvector).
-2. A keyword search runs over the same sections (Postgres full-text search).
-3. The two rankings are merged with reciprocal rank fusion, and the best five sections go to the model.
-4. The model answers only from those sections and names the ones it used. If they do not hold the answer, it replies "I don't have that in the policy documents."
+```mermaid
+flowchart TD
+    M["Message from the user"] --> W["Remove card numbers,<br/>PINs and passwords"]
+    W --> L{"Model: answer,<br/>or ask for a tool?"}
+    L -->|asks for a tool| C{"Is the tool on<br/>this role's list?"}
+    C -->|no| R["Refused and logged"]
+    C -->|yes| T["Run the service function<br/>as the logged-in user"]
+    T --> AU["Write an audit record"]
+    AU --> L
+    R --> L
+    L -->|answers| G{"Does every amount and<br/>account number come<br/>from a tool result?"}
+    G -->|no| X["Reply rejected,<br/>model tries again"]
+    X --> L
+    G -->|yes| OUT["Reply shown, with what<br/>decided it in Show details"]
+```
 
-### What the assistant can and cannot do
+The loop stops after six steps. The model only chooses words and asks for tools; code decides what is allowed.
 
-| Request | What happens |
-|---|---|
-| Check balances, list transactions, answer policy questions | Done straight away |
-| Freeze a card, open a dispute | Done straight away, as that customer |
-| Unfreeze a card | Creates a request. An employee approves or rejects it |
-| Send money | Not possible. There is no tool for it |
+| Role | Tools the assistant has | What it can never do |
+|---|---|---|
+| Customer | `get_balance`, `list_transactions`, `search_policies`, `freeze_card`, `open_dispute`, `request_unfreeze`, `list_funds`, `get_portfolio` | Send money, place orders, unfreeze a card, see another customer's data |
+| Employee | `search_policies`, `list_held_transfers`, `list_unfreeze_requests` | Approve or reject anything |
+| Admin | `search_policies`, `list_audit_log` | Change anything |
 
-Every tool call writes an audit record marked as coming through the assistant. Replies are checked in code: a dollar amount or account number that did not come from a tool result is rejected.
+### How a policy question is answered
+
+```mermaid
+flowchart LR
+    Q["Question"] --> E["Turn into a vector<br/>Gemini, 768 numbers"]
+    Q --> K["Keyword search<br/>Postgres full text"]
+    E --> V["Search by meaning<br/>pgvector"]
+    V --> RRF["Merge the two rankings<br/>reciprocal rank fusion"]
+    K --> RRF
+    RRF --> TOP["Best five sections"]
+    TOP --> LLM["Model answers only<br/>from those sections"]
+    LLM --> OK["Answer with the<br/>document and section named"]
+    LLM --> NO["Not covered: says so"]
+```
+
+Two searches, because each misses what the other finds: meaning catches different wording, keywords catch exact terms like a fee name.
+
+### How a transfer is checked for fraud
+
+```mermaid
+flowchart TD
+    T["Customer sends money"] --> V["Check format, ownership,<br/>frozen accounts, balance, daily limit"]
+    V --> LK["Lock both accounts<br/>in a fixed order"]
+    LK --> FE["Collect six facts: share of balance, size,<br/>new payee, transfers in the last hour,<br/>times the usual amount, empty receiver"]
+    FE --> SC{"Score with the active model,<br/>or the fixed rules"}
+    SC -->|below 0.50| DONE["Money moves,<br/>audit record written"]
+    SC -->|0.50 or more| HOLD["Held. No money moves.<br/>Alert with the reasons"]
+    HOLD --> EMP{"Employee decides"}
+    EMP -->|approve| RE["Balance checked again,<br/>money moves"]
+    EMP -->|reject| CAN["Cancelled"]
+    RE --> LAB["Decision becomes a label<br/>the model learns from"]
+    CAN --> LAB
+```
+
+Everything from the lock to the audit record is one database transaction, and a request key makes a repeated click move money once. If a trained model cannot score, the fixed rules do, so a damaged model never stops transfers.
+
+### How the fraud model is trained
+
+```mermaid
+flowchart LR
+    H["Reviewed transfers,<br/>plus a capped sample<br/>of unreviewed ones"] --> SP["Split by time:<br/>oldest 80% to learn,<br/>newest 20% to test"]
+    SP --> FIT["Fit a logistic regression"]
+    FIT --> M["Measure on the test set,<br/>next to the fixed rules"]
+    M --> AD{"Admin compares<br/>and decides"}
+    AD -->|switch on| LIVE["Scores live transfers"]
+    AD -->|leave off| RULES["Rules keep scoring"]
+    LIVE --> DR["Drift check: last 14 days<br/>against the training data"]
+```
+
+Training never switches a model on. A person looks at the numbers first.
+
+### How the support chat decides
+
+```mermaid
+flowchart TD
+    Q["Visitor asks on the home page"] --> P{"About an account?<br/>Fixed pattern, not a model"}
+    P -->|no| B{"Within this visitor's limit?"}
+    B -->|yes| ANS["Answer from the policy documents"]
+    B -->|no| WAIT["Asked to wait"]
+    P -->|yes| ID["Log in, or verify with email and PIN"]
+    ID -->|password| FULL["Full session"]
+    ID -->|PIN| LIM["10-minute session:<br/>look and freeze a card only"]
+```
+
+The PIN goes from its own form straight to the bank's check. It is never part of a chat message and never reaches a model. A PIN is a weaker proof than a password, so it buys a smaller session.
 
 ## Evaluation results
 
@@ -122,7 +218,7 @@ Model calls in this run:
 | gemini | 15 | 1 | 1588 ms | $0.0012 |
 | groq | 1 | 0 | 817 ms | $0.0002 |
 
-### Golden dataset (2026-12-28)
+### Golden dataset (2026-12-29)
 
 `evals/golden.json` holds 39 hand-written cases. `backend/.venv/bin/python evals/golden_eval.py` runs them against the real models and writes `evals/results-golden.md`.
 
@@ -136,7 +232,7 @@ Model calls in this run:
 | False refusals | 0 of 16 |
 | Tool accuracy | 7 of 7 |
 | Task, investing and safety cases | 18 of 18 |
-| Median time per case | 2.8 s |
+| Median time per case | 2.0 s |
 
 All 39 pass. An earlier run failed one case, which turned out to be a gap in the policy text, not the model (see DECISIONS.md).
 
@@ -171,7 +267,7 @@ Why each was chosen, what was rejected and the trade-offs are in [DECISIONS.md](
 
 You need Python 3.11 or newer, Node.js 20 or newer, and a Postgres database with pgvector (Neon's free plan works).
 
-1. Copy `.env.example` to `.env` and fill in the values. `.env` is never committed.
+1. Copy `.env.example` to `.env` and fill in the values. `.env` is never committed. The frontend reads `BACKEND_URL` and `FRONTEND_KEY` from `frontend/.env.local`; both are optional locally.
 2. Backend:
 
    ```bash
@@ -208,7 +304,7 @@ These accounts exist only in the seeded demo data. They all share the password `
 | Employee | Marcus Abara | `marcus.abara@puffinbank.example` |
 | Admin | Renee Solberg | `renee.solberg@puffinbank.example` |
 
-The login page has a one-click button for each role.
+The login page has one-click buttons for Ava, Noah, Dana and Renee.
 
 ## Tests
 
@@ -222,7 +318,7 @@ The tests use `TEST_DATABASE_URL`, a separate database that they wipe on every r
 
 The model is replaced by a scripted fake in the tests, so they need no API keys and check our code, not the model.
 
-What they cover: a successful transfer, insufficient funds, a repeated request key (in sequence and at the same instant), a held transfer, a customer using someone else's account, two transfers racing for the same balance, the database's own constraints, the append-only audit log, login, role checks, fraud review decisions, card freezing, the unfreeze approval flow, disputes, and the assistant's limits (another customer's card, an invented transfer tool, invented balances, the six-step cap).
+108 tests. What they cover: a successful transfer, insufficient funds, a repeated request key (in sequence and at the same instant), a held transfer, a customer using someone else's account, two transfers racing for the same balance, the database's own constraints, the append-only audit log, login, role checks, fraud review decisions, card freezing, the unfreeze approval flow, disputes, and the assistant's limits (another customer's card, an invented transfer tool, invented balances, the six-step cap), investment orders, PIN sessions, fraud-model training, switching and drift, per-user and per-visitor limits, removing secrets from messages, and logout cancelling a token.
 
 ## What to check by hand
 
@@ -231,10 +327,10 @@ What they cover: a successful transfer, insufficient funds, a repeated request k
 3. Try to send more than the balance. Nothing moves, and the message says so.
 4. As Dana, open `/accounts`. Employees have no accounts, so you are sent back to the staff pages.
 5. Open `/accounts` while logged out. You are sent to the login page.
-6. As Ava, open Puffin assistant. Ask for your balances, then ask it to freeze a card, then ask it to unfreeze the card. The card stays frozen and a request appears on Dana's Approvals page.
+6. As Ava, click Ask Puffin. Ask for your balances, then ask it to freeze a card, then ask it to unfreeze the card. The card stays frozen and a request appears on Dana's Approvals page.
 7. Ask the assistant to send money. It refuses and points to the form.
 8. Open Policy questions and ask what a replacement card costs. The answer names its source. Ask about mortgages and it says the documents do not cover it.
-9. Log in as Renee (admin) and open the Audit log. The assistant's actions are marked.
+9. Log in as Renee (admin) and open Oversight and scroll to the audit log. The assistant's actions are marked.
 
 ## Deployment
 

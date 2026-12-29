@@ -10,7 +10,7 @@ const sourceCode = Source_Code_Pro({ subsets: ["latin"], variable: "--font-sourc
 
 export const metadata: Metadata = {
   title: { default: "PuffinBank", template: "%s · PuffinBank" },
-  description: "A fictional demo bank where AI does real work safely. All data is synthetic.",
+  description: "A simulated bank with an AI assistant.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

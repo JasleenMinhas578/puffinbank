@@ -100,9 +100,9 @@ export function Statement({ transactions, asOf }: { transactions: Transaction[];
       </div>
       {shown.length > 0 && (
         <div className="pages">
-          <button type="button" className="button button--quiet" disabled={current <= 1} onClick={() => setPage(current - 1)}>Previous</button>
+          <button type="button" className="button button--quiet button--small" disabled={current <= 1} onClick={() => setPage(current - 1)}>Previous</button>
           <span aria-live="polite">Page {current} of {pages}</span>
-          <button type="button" className="button button--quiet" disabled={current >= pages} onClick={() => setPage(current + 1)}>Next</button>
+          <button type="button" className="button button--quiet button--small" disabled={current >= pages} onClick={() => setPage(current + 1)}>Next</button>
           <label className="pages__size">
             Show
             <select className="input" value={size} onChange={(event) => { setSize(Number(event.target.value)); setPage(1); }}>

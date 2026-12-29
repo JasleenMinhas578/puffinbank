@@ -110,7 +110,7 @@ export function SupportChat() {
         {log.length === 0 && (
           <ul className="chat__examples" aria-label="Things to ask">
             {EXAMPLES.map((example) => (
-              <li key={example}><button type="button" className="button button--quiet" onClick={() => send(example)}>{example}</button></li>
+              <li key={example}><button type="button" className="button button--quiet button--small" onClick={() => send(example)}>{example}</button></li>
             ))}
           </ul>
         )}

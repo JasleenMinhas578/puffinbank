@@ -19,7 +19,7 @@ export function DecisionButtons({ action, id, approveLabel, rejectLabel, subject
       <button type="submit" name="decision" value="approve" className="button button--primary button--small" disabled={pending} aria-label={`${approveLabel}: ${subject}`}>
         {approveLabel}
       </button>
-      <button type="submit" name="decision" value="reject" className="button button--quiet" disabled={pending} aria-label={`${rejectLabel}: ${subject}`}>
+      <button type="submit" name="decision" value="reject" className="button button--quiet button--small" disabled={pending} aria-label={`${rejectLabel}: ${subject}`}>
         {rejectLabel}
       </button>
       {state.error && (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { FraudDemo } from "@/components/FraudDemo";
+import { ArrowDown } from "lucide-react";
+
 import { Puffin } from "@/components/Puffin";
 import { SupportChat } from "@/components/SupportChat";
 import { TransferStory } from "@/components/TransferStory";
@@ -75,9 +77,9 @@ export default function LandingPage() {
               </p>
               <div className="hero__actions">
                 <Link href="/login" className="button button--primary">Log in to the demo</Link>
-                <a href="#skills" className="hero__more">See what is inside</a>
+                <a href="#skills" className="button hero__more">See what is inside<ArrowDown size={20} aria-hidden="true" /></a>
               </div>
-              <p className="hero__small">A portfolio project by Jasleen Minhas. No real customers, accounts or money.</p>
+              <p className="hero__small">A portfolio project by Jasleen Minhas.</p>
             </div>
             <ul className="beak" aria-label="The three AI features">
               <li><Puffin className="puffin" /><a href="#fraud"><div><strong>Fraud check</strong><span>Scores every transfer before money moves.</span></div></a></li>

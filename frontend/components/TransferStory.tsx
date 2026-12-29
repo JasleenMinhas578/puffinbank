@@ -52,8 +52,8 @@ export function TransferStory() {
           </li>
         ))}
       </ol>
-      <button type="button" className="button button--quiet story__play" onClick={() => setChoice(!playing)}>
-        {playing ? <><Pause size={16} aria-hidden="true" />Pause</> : <><Play size={16} aria-hidden="true" />Play the story</>}
+      <button type="button" className="button button--quiet button--small story__play" onClick={() => setChoice(!playing)}>
+        {playing ? <><Pause size={16} aria-hidden="true" />Pause the story</> : <><Play size={16} aria-hidden="true" />Play the story</>}
       </button>
     </div>
   );

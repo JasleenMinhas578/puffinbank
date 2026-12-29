@@ -21,7 +21,7 @@ export function CardControl({ card }: { card: Card }) {
       </p>
       {!frozen && (
         <>
-          <button type="submit" name="step" value="freeze" className="button button--quiet" disabled={pending}>
+          <button type="submit" name="step" value="freeze" className="button button--quiet button--small" disabled={pending}>
             <Snowflake size={16} aria-hidden="true" />{pending ? "Freezing…" : "Freeze this card"}
           </button>
           <p className="hint">Lost it? Freezing is instant. Unfreezing needs an employee&rsquo;s approval.</p>
@@ -32,7 +32,7 @@ export function CardControl({ card }: { card: Card }) {
       )}
       {frozen && !waiting && (
         <>
-          <button type="submit" name="step" value="unfreeze" className="button button--quiet" disabled={pending}>
+          <button type="submit" name="step" value="unfreeze" className="button button--quiet button--small" disabled={pending}>
             {pending ? "Sending…" : "Ask to unfreeze this card"}
           </button>
           <p className="hint">

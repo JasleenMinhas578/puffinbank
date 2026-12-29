@@ -5,9 +5,9 @@ export function Pages({ page, pages, href, label }: { page: number; pages: numbe
   if (pages <= 1) return null;
   return (
     <nav className="pages" aria-label={label}>
-      {page > 1 ? <Link href={href(page - 1)} className="button button--quiet">Previous</Link> : <span className="button button--quiet" aria-disabled="true">Previous</span>}
+      {page > 1 ? <Link href={href(page - 1)} className="button button--quiet button--small">Previous</Link> : <span className="button button--quiet button--small" aria-disabled="true">Previous</span>}
       <span>Page {page} of {pages}</span>
-      {page < pages ? <Link href={href(page + 1)} className="button button--quiet">Next</Link> : <span className="button button--quiet" aria-disabled="true">Next</span>}
+      {page < pages ? <Link href={href(page + 1)} className="button button--quiet button--small">Next</Link> : <span className="button button--quiet button--small" aria-disabled="true">Next</span>}
     </nav>
   );
 }

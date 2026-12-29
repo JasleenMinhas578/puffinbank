@@ -363,3 +363,8 @@ Accepted, with the reason:
 - **Quota blips no longer fail a golden run.** If both free providers are briefly out of quota, the step waits and repeats, up to three times. The number of repeats is printed in the results, so a run that needed them is not passed off as clean.
 - **Signed-out visitors reach the login page even when the backend is down.** Found by starting a copy of the site against a backend that was not there. The error page itself was then checked in a browser.
 - **Unused CSS removed:** 17 rules that no page referenced.
+
+### Buttons, and the header notice (29 Dec 2026)
+- **One button system.** A button has a colour (primary orange, or quiet white) and a size (standard 44 px, or small 36 px for tables, chips and paging). Before, "quiet" also meant "small", so a secondary button was sometimes shorter and in smaller type than the primary one beside it. **Rule:** two buttons side by side are the same size; only colour says which is the main one.
+- **The signed-in chat launcher is a round icon.** With its label it covered the help text under the Send money and Place order forms.
+- **The header says "Simulated bank with an AI assistant"** in place of "Fictional demo, synthetic data". My decision: it says what the product is, and "simulated" still tells a visitor it is not a real bank. This replaces the wording PLAN.md asked for.

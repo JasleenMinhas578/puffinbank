@@ -41,7 +41,7 @@ export function Conversation({ mode, examples, inputLabel, sendLabel }: {
             Try one of these:
             <ul className="examples">
               {examples.map((example) => (
-                <li key={example}><button type="button" className="button button--quiet" onClick={() => send(example)}>{example}</button></li>
+                <li key={example}><button type="button" className="button button--quiet button--small" onClick={() => send(example)}>{example}</button></li>
               ))}
             </ul>
           </div>

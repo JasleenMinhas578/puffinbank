@@ -1,9 +1,11 @@
+import { PageHead } from "@/components/PageHead";
+
 export default function Loading() {
   return (
     <div aria-busy="true">
-      <h1>Fraud review</h1>
+      <PageHead title="Fraud review" />
       <p className="visually-hidden" role="status">Loading held transfers…</p>
-      <div className="tablewrap" style={{ marginTop: "var(--space-4)" }}>
+      <div className="tablewrap">
         <table className="table" aria-hidden="true">
           <tbody>
             {[50, 65, 40].map((width, row) => (

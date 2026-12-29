@@ -46,7 +46,7 @@ const ACTIONS: Record<string, string> = {
 const FLAGS = [
   { action: "transfer.held", name: "Transfers held by the fraud check", means: "The check stopped a transfer before money moved." },
   { action: "fraud_alert.rejected", name: "Held transfers an employee rejected", means: "A person agreed it looked wrong and cancelled it." },
-  { action: "login.failed", name: "Wrong passwords at login", means: "Five in 15 minutes locks that login." },
+  { action: "login.failed", name: "Wrong passwords at login", means: "Five in 15 minutes from one visitor locks that visitor out." },
   { action: "agent.tool_refused", name: "Assistant actions refused", means: "The assistant tried something outside its tools or its user\u2019s permissions." },
   { action: "agent.reply_rejected", name: "Assistant replies blocked", means: "A reply contained an amount or account number it never looked up." },
   { action: "dispute.opened", name: "Disputes opened", means: "A customer says a transfer was wrong." },

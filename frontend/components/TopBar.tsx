@@ -8,7 +8,7 @@ import { NavLinks } from "./NavLinks";
 const ROLE_NAMES = { customer: "Customer", employee: "Employee", admin: "Admin" } as const;
 
 export function DemoNotice() {
-  return <span className="notice">Fictional demo, synthetic data</span>;
+  return <span className="notice">Simulated bank with an AI assistant</span>;
 }
 
 export function BeakLine() {

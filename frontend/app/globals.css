@@ -141,7 +141,8 @@ p { max-width: 70ch; }
 .button--primary:focus-visible { outline-color: var(--color-ink); }
 .button:active:not([disabled]) { transform: translateY(1px); }
 .on-black .button--primary:focus-visible { outline-color: var(--color-on-black); }
-.button--quiet { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-rule-strong); font-size: var(--text-base); min-height: 2.25rem; padding: var(--space-1) var(--space-3); }
+/* Quiet is a colour, not a size: a secondary action is as tall as the primary beside it. Use --small for dense places. */
+.button--quiet { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-rule-strong); }
 .button--quiet:hover { border-color: var(--color-ink); }
 .button--full { width: 100%; margin-top: var(--space-5); }
 .button[disabled], .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
@@ -168,7 +169,7 @@ p { max-width: 70ch; }
 }
 .hero h1 { font-size: var(--text-hero); line-height: 0.98; letter-spacing: -0.035em; }
 .hero p { font-size: var(--text-lg); line-height: 1.4; color: var(--color-on-black-muted); margin-top: var(--space-5); max-width: 34rem; }
-.hero .button { margin-top: var(--space-6); min-height: 3.5rem; padding: var(--space-3) var(--space-6); font-size: var(--text-lg); }
+.hero .button { min-height: 3.5rem; padding: var(--space-3) var(--space-6); font-size: var(--text-lg); }
 .hero__small { font-size: var(--text-sm) !important; margin-top: var(--space-4) !important; }
 .beak { --bleed: calc(var(--space-6) + max(0px, (100vw - var(--page-max)) / 2)); list-style: none; padding: 0; display: grid; gap: var(--space-2); margin-right: calc(-1 * var(--bleed)); }
 .beak a {
@@ -354,8 +355,13 @@ p { max-width: 70ch; }
 }
 
 /* Landing: skills, request path, trade-offs ---------------------------------------------------- */
-.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); }
-.hero__more { color: var(--color-on-black); font-weight: var(--weight-bold); min-height: var(--control-height); display: inline-flex; align-items: center; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-top: var(--space-6); }
+/* The second hero action: the same size and shape as the first, outlined so the orange one stays the main action. */
+.hero .hero__more { padding-block: calc(var(--space-3) - 1px); }
+.hero__more { background: transparent; color: var(--color-on-black); border: 2px solid var(--color-on-black); transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease); }
+.hero__more:hover { background: var(--color-on-black); color: var(--color-black); }
+.hero__more svg { transition: transform var(--duration) var(--ease); }
+.hero__more:hover svg { transform: translateY(3px); }
 .section__lede { font-size: var(--text-md); max-width: 44rem; margin: var(--space-2) 0 var(--space-5); text-wrap: pretty; }
 .section--big { scroll-margin-top: var(--space-4); }
 .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: var(--border-strong); border-radius: var(--radius-large); overflow: hidden; background: var(--color-surface); counter-reset: flow; }
@@ -382,7 +388,7 @@ p { max-width: 70ch; }
 
 /* Banking pages: quick actions, card control, statement, fraud cases, oversight ---------------- */
 .quick { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
-.button svg { flex: none; margin-right: var(--space-2); }
+.button svg { flex: none; }
 .chat__send svg { margin: 0; }
 .cardcontrol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); background: var(--color-surface); border: var(--border-strong); border-radius: var(--radius-large); }
 .cardcontrol__what { display: flex; flex-direction: column; margin-right: auto; }
@@ -415,7 +421,7 @@ p { max-width: 70ch; }
 .tiles dd { margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); font-weight: var(--weight-heavy); line-height: 1.1; }
 .split--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
-.filters a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--space-4); border: var(--border-strong); border-radius: var(--radius-pill); color: var(--color-ink); background: var(--color-surface); text-decoration: none; font-weight: var(--weight-semibold); font-size: var(--text-sm); }
+.filters a { display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 var(--space-4); border: var(--border-strong); border-radius: var(--radius-pill); color: var(--color-ink); background: var(--color-surface); text-decoration: none; font-weight: var(--weight-semibold); font-size: var(--text-sm); }
 .filters a[aria-current="true"] { background: var(--color-black); color: var(--color-on-black); }
 @media (max-width: 60rem) {
   .case, .split--even { grid-template-columns: minmax(0, 1fr); }
@@ -665,6 +671,12 @@ p { max-width: 70ch; }
 .pinnote { margin-bottom: var(--space-5); max-width: 48rem; }
 /* Small controls keep their look but get a full-size touch area on touch screens. */
 @media (pointer: coarse) {
-  .button--quiet, .button--small, .chat__toggle, .filters a { min-height: var(--touch-target, 2.75rem); }
+  .button--small, .chat__toggle, .filters a { min-height: var(--touch-target, 2.75rem); }
   .hood__hide { width: 2.75rem; height: 2.75rem; }
 }
+
+/* Signed-in pages have forms down the right side, so the launcher there is a round icon that covers as little as possible. */
+.chat-launcher--round { width: 3.5rem; height: 3.5rem; min-height: 0; padding: 0; justify-content: center; }
+
+/* The four demo login buttons line up as one column, whatever the name's length. */
+.demo__login { width: 100%; min-width: 9.5rem; white-space: nowrap; }
