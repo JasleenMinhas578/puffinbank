@@ -79,12 +79,12 @@ export default function HowItWorksPage() {
   return (
     <>
       <TopBar plain links={[{ href: "/", label: "Overview" }, { href: "#answers", label: "Policy answers" }, { href: "#assistant", label: "Assistant" }, { href: "#tradeoffs", label: "Trade-offs" }, { href: "#stack", label: "Built with" }]} />
-      <main>
+      <main id="main">
         <div className="hero hero--short on-black">
           <div className="hero__inner hero__inner--single">
             <div>
               <h1>Under the hood</h1>
-              <p>The path a request takes, how the two AI features work, the trade-offs I made, and what it is built with.</p>
+              <p>The path a request takes, how the AI features work, the trade-offs I made, and what it is built with.</p>
             </div>
           </div>
           <BeakLine />
@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
             <div>
               <span className="tab tab--yellow" aria-hidden="true" />
               <h2 id="answers-title">Policy answers come from the bank&rsquo;s own documents.</h2>
-              <p>It searches ten policy documents two ways at once: by meaning and by exact words.</p>
+              <p>It searches eleven policy documents two ways at once: by meaning and by exact words.</p>
               <p className="safeguard"><strong>The safeguard</strong>It names its source, or says it does not know.</p>
               <p className="caption" id="search-title">How a question gets answered</p>
               <ol className="steps" aria-labelledby="search-title">

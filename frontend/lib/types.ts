@@ -1,6 +1,6 @@
 export type Role = "customer" | "employee" | "admin";
 
-export type User = { id: string; email: string; full_name: string; role: Role };
+export type User = { id: string; email: string; full_name: string; role: Role; limited?: boolean };
 
 export type Card = {
   id: string; last4: string; status: "active" | "frozen";

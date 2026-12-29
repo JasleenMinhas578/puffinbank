@@ -10,7 +10,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="message message--error" role="alert" style={{ maxWidth: "40rem" }}>
         <CircleAlert size={16} aria-hidden="true" />
         <span>
-          PuffinBank&rsquo;s server did not answer. Nothing was changed and no money moved.
+          PuffinBank could not finish loading this page. Nothing was changed and no money moved.
           {error.digest ? ` Error reference ${error.digest}.` : ""}
         </span>
       </p>

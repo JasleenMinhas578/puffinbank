@@ -59,7 +59,7 @@ export function SendMoneyForm({ accounts, defaultFrom, requestKey }: { accounts:
           aria-invalid={toError ? true : undefined} aria-describedby={toError ? "to-error" : "to-hint"}
         />
         {toError
-          ? <p className="fielderror" id="to-error"><CircleAlert size={14} aria-hidden="true" />{toError}</p>
+          ? <p className="fielderror" id="to-error" role="alert"><CircleAlert size={14} aria-hidden="true" />{toError}</p>
           : <p className="hint" id="to-hint">Starts with PB, for example PB10000233.</p>}
       </div>
 
@@ -73,9 +73,9 @@ export function SendMoneyForm({ accounts, defaultFrom, requestKey }: { accounts:
         {/* The cheque's second line: the same sum in words, so a slipped digit is obvious. */}
         <p className="words" id="amount-words" aria-live="polite">{valid ? amountInWords(cents) : "\u00a0"}</p>
         {amountError
-          ? <p className="fielderror" id="amount-note"><CircleAlert size={14} aria-hidden="true" />{amountError}</p>
+          ? <p className="fielderror" id="amount-note" role="alert"><CircleAlert size={14} aria-hidden="true" />{amountError}</p>
           : overBalance
-            ? <p className="fielderror" id="amount-note"><CircleAlert size={14} aria-hidden="true" />This is more than the {formatCents(sender.balance_cents)} in the account.</p>
+            ? <p className="fielderror" id="amount-note" role="alert"><CircleAlert size={14} aria-hidden="true" />This is more than the {formatCents(sender.balance_cents)} in the account.</p>
             : <p className="hint" id="amount-note">{valid ? `Balance after this transfer: ${formatCents(sender.balance_cents - cents)}` : `Available: ${formatCents(sender.balance_cents)}`}</p>}
       </div>
 

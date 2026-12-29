@@ -18,7 +18,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // React loads. suppressHydrationWarning ignores those on this one element only, not its children.
   return (
     <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${sourceCode.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <a href="#main" className="skiplink">Skip to the main content</a>
+        {children}
+      </body>
     </html>
   );
 }

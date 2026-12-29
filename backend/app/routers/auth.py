@@ -27,4 +27,4 @@ def public_chat(body: ChatRequest, conn=Depends(get_conn)):
 
 @router.get("/me")
 def me(user=Depends(get_current_user), conn=Depends(get_conn)):
-    return auth_service.get_me(conn, user)
+    return {**auth_service.get_me(conn, user), "limited": user.limited}

@@ -14,8 +14,8 @@ A portfolio project: a small online bank where AI does real work safely.
 |---|---|---|
 | 1. Bank core | Tables and constraints, login, roles, accounts, transfers, tests, pages | Working |
 | 2. Fraud | Scoring inside transfers, alerts with reasons, employee review queue | Working. An admin-trained logistic regression scores transfers, with rules as fallback. The PaySim gradient-boosting model is waiting on the dataset |
-| 3. Chatbot | Ten policy documents, hybrid search, cited answers | Working |
-| 4. Assistant | Six tools, approval flow for unfreezing a card, admin audit log | Working |
+| 3. Chatbot | Eleven policy documents, hybrid search, cited answers | Working |
+| 4. Assistant | A tool list per role, approval flow for unfreezing a card, admin audit log | Working |
 | 5. Ship | Model gateway with fallback and logging, evaluations, CI | Working. Not yet deployed (see Deployment) |
 
 ## What you can do in the demo
@@ -49,7 +49,7 @@ flowchart LR
     S --> DB[(Postgres on Neon<br/>accounts, audit log, policy vectors)]
     S --> F[Fraud scorer]
     S --> G[Model gateway<br/>fallback and call log]
-    AG[Assistant loop<br/>six tools, six steps] --> S
+    AG[Assistant loop<br/>tools per role, six steps] --> S
     A --> AG
     AG --> G
     G --> P1[Gemini]

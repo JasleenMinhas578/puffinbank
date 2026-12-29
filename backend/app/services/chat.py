@@ -22,6 +22,9 @@ Reply as JSON: {{"answer": "<your answer>", "sources": [<numbers of the sources 
 
 
 def answer(conn: psycopg.Connection, user: CurrentUser, question: str) -> dict:
+    from app.services.agent import withhold_secrets  # local import: agent imports this module
+
+    question, _ = withhold_secrets(question)  # a card number or PIN never reaches a model provider
     chunks = policies.search(conn, question)
     if not chunks:
         return {"answer": NOT_FOUND, "sources": []}

@@ -259,13 +259,24 @@ def ungrounded_figures(reply: str, sources: list[str]) -> set[str]:
 # Secrets a customer should never type into a chat. They are removed before the model, the
 # model provider or any log can see them. Rules, not a model: fast, and it cannot be talked round.
 _CARD_NUMBER = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")
-_SECRET = re.compile(r"(?i)\b(pin|password|passcode|cvv|security code)\b(\s*(?:is|:|=))?\s*[^\s,.;]+")
+# A number right after "PIN", "CVV" and so on, however it is introduced: "PIN 1234", "my pin is: 1234".
+_SECRET_DIGITS = re.compile(r"(?i)\b(pin|passcode|cvv|security code|password)\b((?:\s+(?:number|code))?\s*(?:is|was|:|=|,)?\s*[:=]?\s*)\d(?:[ -]?\d){2,7}\b")
+# A password in words, only when it is clearly being stated: "password is hunter2", "password: hunter2".
+_SECRET_WORD = re.compile(r"(?i)\b(password|passcode)(\s*(?:is|was|:|=)\s*)(?!\[withheld\])[^\s,.;?]+")
+
+
+def _is_card_number(text: str) -> bool:
+    """The Luhn check that real card numbers pass. Keeps dates and reference numbers from being withheld."""
+    digits = [int(ch) for ch in text if ch.isdigit()]
+    total = sum(d if i % 2 == 0 else (d * 2 - 9 if d * 2 > 9 else d * 2) for i, d in enumerate(reversed(digits)))
+    return total % 10 == 0
 
 
 def withhold_secrets(text: str) -> tuple[str, bool]:
     """Replace card numbers and PIN-like values with [withheld]. Returns the text and whether anything was removed."""
-    cleaned = _CARD_NUMBER.sub("[withheld]", text)
-    cleaned = _SECRET.sub(lambda m: f"{m.group(1)} [withheld]", cleaned)
+    cleaned = _CARD_NUMBER.sub(lambda m: "[withheld]" if _is_card_number(m.group(0)) else m.group(0), text)
+    cleaned = _SECRET_DIGITS.sub(lambda m: f"{m.group(1)}{m.group(2)}[withheld]", cleaned)
+    cleaned = _SECRET_WORD.sub(lambda m: f"{m.group(1)}{m.group(2)}[withheld]", cleaned)
     return cleaned, cleaned != text
 
 

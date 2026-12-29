@@ -95,11 +95,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             <div><dt>Money out, last 30 days</dt><dd>{formatCents(moneyOut)}</dd></div>
           </dl>
         </div>
-        <Statement transactions={history.transactions} asOf={asOf} />
+        <Statement key={selected.id} transactions={history.transactions} asOf={asOf} />
       </div>
 
       {/* A new request key per page render: a double-click reuses it, a new transfer gets a new one. */}
-      <SendMoneyForm accounts={accounts} defaultFrom={selected.status === "active" ? selected.id : (accounts.find((a) => a.status === "active") ?? selected).id} requestKey={randomUUID()} />
+      <SendMoneyForm key={selected.id} accounts={accounts} defaultFrom={selected.status === "active" ? selected.id : (accounts.find((a) => a.status === "active") ?? selected).id} requestKey={randomUUID()} />
     </div>
     </>
   );

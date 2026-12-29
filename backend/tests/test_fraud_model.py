@@ -15,6 +15,8 @@ def history(conn, bank):
     """600 labelled transfers: fraud drains accounts to new payees, genuine ones are small and familiar."""
     alice, bob = bank.user(), bank.user()
     a, b = bank.account(alice, 5_000_000), bank.account(bob, 100)
+    # Spread over four senders: training uses at most 200 unreviewed transfers per sending account.
+    senders = [a["id"]] + [bank.account(bank.user(), 5_000_000)["id"] for _ in range(3)]
     rng = random.Random(7)
     rows = []
     for n in range(600):
@@ -24,7 +26,7 @@ def history(conn, bank):
             receiver_balance_cents=80_000, new_payee=fraud or rng.random() < 0.1,
             transfers_last_hour=rng.randint(1, 5) if fraud else 0, typical_amount_cents=8_000)
         # Between three and four days old: recent enough to count for drift, too old for today's limit.
-        rows.append((a["id"], b["id"], features.amount_cents, "rejected" if fraud else "completed", f"history-{n:04d}",
+        rows.append((senders[n % 4], b["id"], features.amount_cents, "rejected" if fraud else "completed", f"history-{n:04d}",
                      Jsonb(fraud_model.as_json(features)), fraud or None, 5_000 - n))
     with conn.cursor() as cur:
         cur.executemany(
@@ -79,3 +81,16 @@ def test_drift_is_reported_when_recent_transfers_change_shape(conn, history):
     conn.execute("UPDATE transactions SET features = features || '{\"amount_cents\": 450000, \"new_payee\": true}'::jsonb")
     shifted = {row["input"]: row["status"] for row in fraud_model.overview(conn, history["admin"])["drift"]}
     assert shifted["Size of the amount"] == "drifted" and shifted["First payment to this person"] == "drifted"
+
+
+def test_one_customer_cannot_flood_the_training_data(conn, bank, history):
+    # 1,000 tiny unreviewed transfers from one account: only the newest 200 of them are used.
+    flooder = bank.account(bank.user(), 5_000_000)
+    features = Jsonb(fraud_model.as_json(TransferFeatures(amount_cents=100, sender_balance_cents=500_000, receiver_balance_cents=100,
+                                                           new_payee=False, transfers_last_hour=40, typical_amount_cents=100)))
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO transactions (from_account_id, to_account_id, amount_cents, status, idempotency_key, features, created_at) "
+            "VALUES (%s, %s, 100, 'completed', %s, %s, now() - make_interval(mins => %s))",
+            [(flooder["id"], history["b"]["id"], f"flood-{n:04d}", features, 6_000 + n) for n in range(1_000)])
+    assert len(fraud_model._labelled(conn)) == 600 + 200

@@ -34,7 +34,7 @@ def _login(conn: psycopg.Connection, email: str, password: str) -> dict | None:
     # Lockout: after 5 wrong passwords in 15 minutes, this email must wait. Checked before the
     # password, so a locked account cannot be guessed at even with the right answer.
     recent = conn.execute(
-        "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND target_id = %s AND created_at > now() - interval '15 minutes'",
+        "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND target_type = 'user' AND target_id = %s AND created_at > now() - interval '15 minutes'",
         (email.strip().lower()[:200],),
     ).fetchone()["n"]
     if recent >= MAX_FAILED_LOGINS:
@@ -71,6 +71,7 @@ def get_me(conn: psycopg.Connection, user: CurrentUser) -> dict:
 
 # PIN verification, used by the public support chat ------------------------------------------------
 MAX_FAILED_PINS = 3
+MAX_FAILED_PINS_A_DAY = 6
 PIN_SESSION_MINUTES = 10
 
 
@@ -78,28 +79,37 @@ def verify_pin(conn: psycopg.Connection, email: str, pin: str) -> dict:
     """A customer proves who they are with a PIN and gets a short, limited session.
 
     A PIN is a weak secret (10,000 possibilities), so it buys less than a password:
-    three wrong tries lock it, the session lasts ten minutes, and it cannot move money.
+    three wrong tries lock it for 15 minutes and six in a day lock it until tomorrow, the session lasts ten minutes, and it cannot move money.
     The PIN goes from the form straight to this check. It never passes through a model.
     """
     email = email.strip().lower()[:200]
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (email,))
-        recent = conn.execute(
-            "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND target_type = 'pin' AND target_id = %s "
-            "AND created_at > now() - interval '15 minutes'", (email,),
-        ).fetchone()["n"]
-        if recent >= MAX_FAILED_PINS:
-            raise NotAuthenticated("Too many wrong PINs. For safety, PIN verification is locked for 15 minutes. You can still log in with your password.")
+        tries = conn.execute(
+            "SELECT count(*) FILTER (WHERE created_at > now() - interval '15 minutes') AS recent, count(*) AS today "
+            "FROM audit_log WHERE action = 'login.failed' AND target_type = 'pin' AND target_id = %s "
+            "AND created_at > now() - interval '24 hours'", (email,),
+        ).fetchone()
+        # Two limits. The short one stops a quick burst; the daily one stops slow guessing, which
+        # would otherwise walk through all 10,000 PINs in about a month.
+        if tries["recent"] >= MAX_FAILED_PINS or tries["today"] >= MAX_FAILED_PINS_A_DAY:
+            raise NotAuthenticated("Too many wrong PINs. For safety, PIN verification is locked. Log in with your password instead.")
         row = conn.execute(
             "SELECT id, email, full_name, role, pin_hash FROM users WHERE email = %s AND role = 'customer'", (email,),
         ).fetchone()
         pin_ok = verify_password(pin, (row["pin_hash"] if row and row["pin_hash"] else None) or _DUMMY_HASH)
         ok = row is not None and row["pin_hash"] is not None and pin_ok
-        if not ok and row is not None:
-            conn.execute(
-                "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'pin', %s)",
-                (row["id"], row["role"], email),
-            )
+        if not ok:
+            # Unknown emails are counted too, so the lock looks the same whether or not the customer
+            # exists. Capped in total, like failed logins, so the log cannot be flooded.
+            noise = row is None and conn.execute(
+                "SELECT count(*) AS n FROM audit_log WHERE action = 'login.failed' AND actor_id IS NULL AND created_at > now() - interval '15 minutes'"
+            ).fetchone()["n"] >= MAX_UNKNOWN_FAILURES
+            if not noise:
+                conn.execute(
+                    "INSERT INTO audit_log (actor_id, actor_role, action, target_type, target_id) VALUES (%s, %s, 'login.failed', 'pin', %s)",
+                    (row["id"] if row else None, row["role"] if row else "unknown", email),
+                )
     if not ok:
         raise NotAuthenticated("That email and PIN do not match.")
     return {

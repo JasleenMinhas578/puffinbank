@@ -38,3 +38,17 @@ def test_secrets_typed_into_the_chat_never_reach_the_model():
     assert removed and "4111" not in text and "2468" not in text
     assert "ending 1111" in text and "PB10000026" in text  # last four digits and account numbers are kept
     assert withhold_secrets("What are my balances?") == ("What are my balances?", False)
+
+
+@pytest.mark.parametrize("text", ["my pin is: 1234", "PIN number is 4821", "pin code 4821", "pin, 1234", "pin is 1 2 3 4", "my password is hunter2", "cvv 123"])
+def test_secrets_are_withheld_however_they_are_introduced(text):
+    from app.services.agent import withhold_secrets
+    cleaned, removed = withhold_secrets(text)
+    assert removed and not any(ch.isdigit() for ch in cleaned) and "hunter2" not in cleaned
+
+
+@pytest.mark.parametrize("text", ["How many wrong PIN tries before lockout?", "How do I reset my password?", "transfers between 2026-12-01 2026-12-28",
+                                  "Send $1,200.00 to PB10000026", "dispute TR-797C5BF8 please"])
+def test_ordinary_questions_are_left_alone(text):
+    from app.services.agent import withhold_secrets
+    assert withhold_secrets(text) == (text, False)

@@ -33,6 +33,7 @@ INPUTS = [
 ]
 NAMES = [name for name, _, _ in INPUTS]
 MIN_ROWS, MIN_FRAUD = 200, 12
+MAX_UNREVIEWED_PER_ACCOUNT, MAX_ROWS = 200, 5_000
 
 
 def vector(f: TransferFeatures) -> list[float]:
@@ -85,10 +86,21 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 def _labelled(conn: psycopg.Connection) -> list[tuple[TransferFeatures, int]]:
+    # Every transfer a person reviewed is used. Transfers nobody reviewed count as genuine, but
+    # only the newest 200 per sending account, and 5,000 rows in all. Otherwise one customer could
+    # flood the bank with tiny transfers and teach the model that their pattern is normal.
     rows = conn.execute(
-        "SELECT features, coalesce(fraud_label, false) AS fraud FROM transactions "
-        "WHERE features IS NOT NULL AND status IN ('completed', 'rejected') ORDER BY created_at, id"
+        """
+        SELECT features, fraud FROM (
+            SELECT features, coalesce(fraud_label, false) AS fraud, created_at, id, fraud_label,
+                   row_number() OVER (PARTITION BY from_account_id, fraud_label IS NULL ORDER BY created_at DESC) AS nth
+            FROM transactions WHERE features IS NOT NULL AND status IN ('completed', 'rejected')
+        ) t
+        WHERE fraud_label IS NOT NULL OR nth <= %s
+        ORDER BY created_at DESC, id LIMIT %s
+        """, (MAX_UNREVIEWED_PER_ACCOUNT, MAX_ROWS),
     ).fetchall()
+    rows.reverse()  # oldest first, for the time split
     return [(TransferFeatures(**row["features"]), int(row["fraud"])) for row in rows]
 
 
@@ -194,8 +206,13 @@ def choose(conn: psycopg.Connection, user: CurrentUser, version: int | None) -> 
     """Switch live scoring to a trained model, or back to the rules (version None). A person decides, not the training run."""
     _require_admin(user)
     with conn.transaction():
-        if version is not None and conn.execute("SELECT 1 FROM fraud_models WHERE version = %s", (version,)).fetchone() is None:
-            raise NotFound("That model version does not exist.")
+        if version is not None:
+            row = conn.execute("SELECT weights FROM fraud_models WHERE version = %s", (version,)).fetchone()
+            if row is None:
+                raise NotFound("That model version does not exist.")
+            w = row["weights"]
+            if not all(isinstance(w.get(k), list) and len(w[k]) == len(NAMES) for k in ("w", "mean", "std")) or 0 in w["std"]:
+                raise InvalidRequest("That model was trained with different inputs and cannot score transfers. Train a new version.")
         conn.execute("UPDATE fraud_models SET active = false WHERE active")
         if version is not None:
             conn.execute("UPDATE fraud_models SET active = true WHERE version = %s", (version,))

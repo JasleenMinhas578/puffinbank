@@ -79,6 +79,9 @@ def decide_alert(conn: psycopg.Connection, user: CurrentUser, alert_id: UUID, de
             sender = next(row for row in locked if row["id"] == txn["from_account_id"])
             if sender["status"] != "active":
                 raise InvalidRequest("The sending account is frozen, so this transfer cannot be approved. Reject it instead.")
+            receiver = next(row for row in locked if row["id"] == txn["to_account_id"])
+            if receiver["status"] != "active":
+                raise InvalidRequest("The receiving account is frozen, so this transfer cannot be approved. Reject it instead.")
             if sender["balance_cents"] < txn["amount_cents"]:
                 raise InsufficientFunds("The account no longer has enough money for this transfer. Reject it instead.")
             _move_money(conn, txn["from_account_id"], txn["to_account_id"], txn["amount_cents"])

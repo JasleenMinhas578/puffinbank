@@ -72,9 +72,15 @@ export function ChatWidget({ role, firstName }: { role: Role; firstName: string 
   }, []);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [log, pending, open]);
 
+  // The launcher only exists while the chat is closed, so focus returns to it after it renders.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) launcher.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
   function close() {
     setOpen(false);
-    launcher.current?.focus();
   }
 
   function send(text: string) {

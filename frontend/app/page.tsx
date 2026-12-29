@@ -9,14 +9,14 @@ import { BeakLine, TopBar } from "@/components/TopBar";
 // Each skill in one line, with where the proof is.
 const SKILLS = [
   { skill: "Backend", did: "Transfers that lock, commit as one unit and are safe to retry.", proof: "17 transfer tests" },
-  { skill: "Database", did: "Hand-written SQL, and an audit log the database refuses to edit.", proof: "5 migrations" },
+  { skill: "Database", did: "Hand-written SQL, and an audit log the database refuses to edit.", proof: "8 migrations" },
   { skill: "Security", did: "Hashed passwords, login lockout, ownership checks inside each query.", proof: "9 login tests" },
-  { skill: "RAG", did: "Hybrid search: meaning plus keywords. Cite a source or decline.", proof: "12 of 12 correct" },
-  { skill: "AI agents", did: "My own tool-calling loop, with a tool list per role.", proof: "11 of 11 scenarios" },
+  { skill: "RAG", did: "Hybrid search: meaning plus keywords. Cite a source or decline.", proof: "16 of 16 questions" },
+  { skill: "AI agents", did: "My own tool-calling loop, with a tool list per role.", proof: "18 of 18 scenarios" },
   { skill: "LLM reliability", did: "One gateway, a fallback provider, every call logged.", proof: "Visible to the admin" },
   { skill: "Machine learning", did: "A fraud model the admin trains, compares with the rules, and watches for drift.", proof: "11 of 11 unseen frauds caught" },
-  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "88 tests passing" },
-  { skill: "Investing", did: "Buy and sell made-up funds. Puffin explains, and never advises or places orders.", proof: "7 investing tests" },
+  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "104 tests passing" },
+  { skill: "Investing", did: "Buy and sell made-up funds. Puffin explains, and never advises or places orders.", proof: "9 investing tests" },
 ];
 
 // Things a visitor can do in the demo, and which login shows each one.
@@ -64,7 +64,7 @@ export default function LandingPage() {
   return (
     <>
       <TopBar plain links={NAV} />
-      <main>
+      <main id="main">
         <div className="hero on-black">
           <div className="hero__inner">
             <div>

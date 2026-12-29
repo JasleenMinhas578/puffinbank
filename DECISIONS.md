@@ -341,3 +341,17 @@ Left out on purpose, with the reason:
 - **Trained moderation classifier and Llama Guard:** worth adding next as a second tier behind the rules; needs a labelled dataset.
 - **"Shall I go ahead?" before a change:** the only change the assistant can make alone is freezing a card, which is safe and reversible by an employee. Worth adding if it ever gets a riskier tool.
 - **One-time code above a limit, idle session timeout, hand-off to a person, FAQ cache:** good next steps, in that order.
+
+### Second review, after the PIN and support chat were added (29 Dec 2026)
+An independent read-only audit plus live probes of all 26 routes. No route was reachable without a login except login, PIN, support chat and health; no role could reach another's routes. What it found, and what changed:
+- **PIN guessing over days.** Three tries per 15 minutes still allowed 288 a day. **Now:** six wrong PINs in 24 hours lock PIN verification until the next day; the password still works. **Say it:** "A short lockout stops a burst. A daily cap stops patience."
+- **PIN session could ask to unfreeze a card or open a dispute.** Someone who guessed a PIN could start undoing a freeze. **Now:** a PIN session can read and freeze, nothing else.
+- **A damaged model row could block every transfer.** **Now:** if the model cannot score, the transfer is scored by the fixed rules instead, and a model with the wrong shape cannot be switched on.
+- **A customer could flood training data.** Unreviewed transfers count as genuine, so thousands of tiny transfers could teach the model a pattern. **Now:** every reviewed transfer is used, but at most 200 unreviewed per sending account and 5,000 rows in all.
+- **Secret removal missed "my pin is: 1234" and removed ordinary words.** **Now:** it withholds digits after PIN-like words however they are introduced, a password only when it is being stated, and a long number only if it passes the card-number check (so dates are left alone).
+- **Smaller fixes:** wrong PINs no longer use up password tries; unknown emails are counted so the lock does not reveal who is a customer; the policy chat also removes secrets; approving a held transfer checks the receiving account too.
+- **Frontend:** a page for when the server is unreachable, a not-found page, a loading state on every signed-in page, a skip link, focus returns to the button after closing a chat, form errors are announced, and a notice explaining what a PIN session can do.
+
+Accepted, with the reason:
+- **The anonymous chat budget is one shared bucket, checked before the call.** One visitor can use it up for an hour, and a parallel burst can overshoot by a few calls. Fixing it properly needs a per-visitor identity (IP) that the backend does not trust behind a proxy. The cost is bounded, and the logged-in assistant has its own per-user budget.
+- **`script-src 'unsafe-inline'`** stays in the content security policy because Next.js inlines its startup scripts; a per-request nonce would turn off static rendering. React escapes all output and there is no raw HTML anywhere.

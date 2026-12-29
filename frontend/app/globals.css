@@ -3,7 +3,7 @@
 /* Base ------------------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-rule-strong) var(--color-ground); scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-rule-strong) var(--color-ground); }
 body {
   min-height: 100dvh; overflow-x: clip;
   background: var(--color-ground);
@@ -487,7 +487,8 @@ p { max-width: 70ch; }
   .flow li:nth-child(5) { animation-delay: 6s; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
-@keyframes flow-step { 0%, 18%, 100% { background-color: transparent; } 4%, 14% { background-color: var(--color-held-tint); } }
+/* No start or end colour: each step returns to its own background, including the black one. */
+@keyframes flow-step { 4%, 14% { background-color: var(--color-held-tint); color: var(--color-ink); } }
 
 /* Filter bars ------------------------------------------------------------------------------------ */
 .filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-2); }
@@ -664,3 +665,15 @@ p { max-width: 70ch; }
 .hood__hide { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: calc(-1 * var(--space-2)); background: none; border: 0; border-radius: var(--radius-pill); color: inherit; cursor: pointer; }
 .hood__hide:hover { background: var(--color-ground); }
 .hood .hood__head + .hood__lede { margin-top: var(--space-1); }
+
+/* Skip link: the first thing a keyboard reaches on every page. */
+.skiplink { position: absolute; left: var(--space-3); top: -4rem; z-index: 100; padding: var(--space-2) var(--space-4); background: var(--color-surface); color: var(--color-ink); border: var(--border-strong); border-radius: var(--radius-pill); font-weight: var(--weight-semibold); }
+.skiplink:focus { top: var(--space-3); }
+/* Focus rings must show on black surfaces too. */
+.on-black :focus-visible, .hero :focus-visible, .band--black :focus-visible { outline-color: var(--color-on-black); }
+.pinnote { margin-bottom: var(--space-5); max-width: 48rem; }
+/* Small controls keep their look but get a full-size touch area on touch screens. */
+@media (pointer: coarse) {
+  .button--quiet, .button--small, .chat__toggle, .filters a { min-height: var(--touch-target, 2.75rem); }
+  .hood__hide { width: 2.75rem; height: 2.75rem; }
+}

@@ -30,6 +30,8 @@ def find_own_transaction_by_reference(conn: psycopg.Connection, user: CurrentUse
 def open_dispute(conn: psycopg.Connection, user: CurrentUser, transaction_id: UUID, reason: str, via_agent: bool = False) -> dict:
     if user.role != "customer":
         raise Forbidden("Only customers can open a dispute.")
+    if user.limited:
+        raise Forbidden("You verified with a PIN. Log in with your password to do this.")
     reason = reason.strip()
     if not 5 <= len(reason) <= 500:
         raise InvalidRequest("Give a reason between 5 and 500 characters.")

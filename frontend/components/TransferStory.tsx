@@ -36,7 +36,7 @@ export function TransferStory() {
   const current = STEPS[step];
   return (
     <div className="story">
-      <div className="story__stage" data-tone={current.tone} aria-live="polite">
+      <div className="story__stage" data-tone={current.tone} aria-live={playing ? "off" : "polite"}>
         <p className="story__count">Step {step + 1} of {STEPS.length}</p>
         <p className="story__title" key={step}>{current.title}</p>
         <p className="story__note">{current.note}</p>

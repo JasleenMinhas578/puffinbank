@@ -10,7 +10,7 @@ import { formatCents, formatDateTime } from "@/lib/money";
 import { requireUser } from "@/lib/session";
 import type { AdminSummary, AuditEntry } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Audit log" };
+export const metadata: Metadata = { title: "Oversight" };
 
 const ACTIONS: Record<string, string> = {
   "transfer.completed": "Sent a transfer",

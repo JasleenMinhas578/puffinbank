@@ -11,7 +11,7 @@ export default function LoginPage() {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <h1 style={{ marginBottom: "var(--space-5)" }}>Log in to PuffinBank</h1>
         <div className="login">
           <LoginForm />

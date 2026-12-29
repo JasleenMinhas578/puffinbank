@@ -64,6 +64,8 @@ def request_unfreeze(conn: psycopg.Connection, user: CurrentUser, card_id: UUID,
     """A customer asks for a card to be unfrozen. Nothing changes until an employee approves."""
     if user.role != "customer":
         raise Forbidden("Only the card's owner can request an unfreeze.")
+    if user.limited:
+        raise Forbidden("You verified with a PIN. Log in with your password to do this.")
     with conn.transaction():
         card = get_card_for(conn, user, card_id, lock=True)
         if card["status"] != "frozen":

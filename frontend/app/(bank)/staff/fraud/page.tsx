@@ -141,7 +141,7 @@ export default async function FraudReviewPage({ searchParams }: { searchParams: 
       </div>
       <Pages page={page} pages={pages} label="Past decision pages" href={(n) => `${link({ page: String(n) })}#decided`} />
       <p className="hint">
-        The score runs from 0.00 to 0.99 and comes from a small set of rules: share of balance, size, speed, a new payee, and how far it is from the customer&rsquo;s usual amount.
+        The score runs from 0.00 to 0.99 and is built from a few facts about the transfer: share of balance, size, speed, a new payee, and how far it is from the customer&rsquo;s usual amount. The fraud model page shows whether the trained model or the fixed rules is scoring.
       </p>
     </>
   );

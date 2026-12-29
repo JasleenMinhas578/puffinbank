@@ -99,7 +99,7 @@ export default async function ModelPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="hint">A bigger weight means that input moves the score more. The model is these six numbers and nothing else.</p>
+              <p className="hint">A bigger weight means that input moves the score more. The model is these six weights plus one starting value, and nothing else.</p>
             </div>
             <div>
               <h2 className="caption">Drift: the last 14 days against version {data.drift_from_version}&rsquo;s training data</h2>

@@ -20,7 +20,7 @@ from psycopg.types.json import Jsonb
 from app.errors import Conflict, Forbidden, InsufficientFunds, InvalidRequest, NotFound
 from app.security import CurrentUser
 from app.services.audit import write_audit
-from app.services.fraud import HOLD_THRESHOLD, FraudResult, TransferFeatures
+from app.services.fraud import HOLD_THRESHOLD, FraudResult, TransferFeatures, score_transfer
 from app.services.fraud_model import active_scorer, as_json
 
 Scorer = Callable[[TransferFeatures], FraudResult]
@@ -150,7 +150,11 @@ def create_transfer(
                 transfers_last_hour=history["last_hour"],
                 typical_amount_cents=history["typical"],
             )
-            result = (scorer or active_scorer(conn))(features)
+            try:
+                result = (scorer or active_scorer(conn))(features)
+            except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):
+                # A damaged model must never stop the bank. Fall back to the fixed rules.
+                result = score_transfer(features)
             held = result.score >= HOLD_THRESHOLD
             status = "held" if held else "completed"
 
