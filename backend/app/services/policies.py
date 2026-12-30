@@ -19,7 +19,9 @@ WITH by_meaning AS (
 ),
 words AS (
     -- Any of the question's words may match (OR), ranked by how well they match.
-    SELECT to_tsquery('english', replace(plainto_tsquery('english', %(question)s)::text, '&', '|')) AS query
+    -- The cast keeps the word stems as they are. Passing them through to_tsquery would stem them a second
+    -- time ('licens' becomes 'licen') and the words would stop matching.
+    SELECT replace(plainto_tsquery('english', %(question)s)::text, '&', '|')::tsquery AS query
 ),
 by_words AS (
     SELECT p.id, row_number() OVER (ORDER BY ts_rank(p.search_text, w.query) DESC) AS rank

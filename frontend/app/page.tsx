@@ -17,7 +17,7 @@ const SKILLS = [
   { skill: "AI agents", did: "My own tool-calling loop, with a tool list per role.", proof: "18 of 18 scenarios" },
   { skill: "LLM reliability", did: "One gateway, a fallback provider, every call logged.", proof: "Visible to the admin" },
   { skill: "Machine learning", did: "A fraud model the admin trains, compares with the rules, and watches for drift.", proof: "11 of 11 unseen frauds caught" },
-  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "114 tests passing" },
+  { skill: "Testing and CI", did: "Real Postgres, no mocks. Runs on every push.", proof: "117 tests passing" },
   { skill: "Investing", did: "Buy and sell made-up funds. Puffin explains, and never advises or places orders.", proof: "9 investing tests" },
 ];
 

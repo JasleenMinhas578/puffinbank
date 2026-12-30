@@ -99,15 +99,23 @@ The PIN has its own form and goes straight to the bank's check. It is never part
 | Declines questions the documents do not cover | 5 of 5 |
 | Assistant calls the right tool | 7 of 7 |
 | Task, investing and safety cases | 18 of 18 |
-| Median time per case | 2.0 s |
+| Median time per case | 1.7 s |
 
-**The policy search, with the standard ranking measures** (16 questions, 42 sections, top 5 results, relevant sections labelled by hand):
+**The policy search, with the standard ranking measures** (32 questions, 42 sections, top 5 results, relevant sections labelled by hand). Half the questions are full sentences ("How much can I send in one day?") and half are short exact terms ("paper statement fee").
 
 | Search | Hit rate | MRR | Precision@1 | Precision@5 | Recall@5 | MAP | nDCG@5 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Meaning only (vectors) | 1.000 | 1.000 | 1.000 | 0.325 | 0.917 | 0.873 | 0.957 |
-| Keywords only | 1.000 | 0.818 | 0.750 | 0.300 | 0.865 | 0.708 | 0.824 |
-| **Hybrid (what the app uses)** | 1.000 | 0.969 | 0.938 | 0.312 | 0.885 | 0.829 | 0.928 |
+| Meaning only (vectors) | 1.000 | 0.969 | 0.938 | 0.300 | 0.958 | 0.896 | 0.953 |
+| Keywords only | 1.000 | 0.893 | 0.844 | 0.281 | 0.917 | 0.815 | 0.893 |
+| **Hybrid (what the app uses)** | 1.000 | 0.953 | 0.906 | 0.294 | 0.943 | 0.878 | 0.940 |
+
+The same search, split by the kind of question (nDCG@5):
+
+| Search | Full sentences | Short exact terms |
+|---|---:|---:|
+| Meaning only (vectors) | 0.957 | 0.950 |
+| Keywords only | 0.824 | 0.963 |
+| **Hybrid (what the app uses)** | 0.928 | 0.952 |
 
 | Measure | The question it answers |
 |---|---|
@@ -118,7 +126,12 @@ The PIN has its own form and goes straight to the bank's check. It is never part
 | MAP | Are all the relevant sections near the top, not only the first? |
 | nDCG | Is the order right, with the answer above the merely related? |
 
-Two honest notes. Precision@5 cannot reach 1.0 here, because a question has only one to three relevant sections: the best possible average is 0.375. And on these 16 questions, meaning-only search scored slightly higher than hybrid. The app keeps hybrid because these questions are all written in full sentences, where meaning search is strongest; keyword search is the guard for exact terms such as a fee name or an amount. The next step is to add those short, exact questions to the dataset and measure again.
+What this says, honestly:
+
+- **Each half wins on its own kind of question.** Meaning search is best on full sentences, keyword search is best on exact terms. Hybrid is never the worst and stays close to the best on both, which is why the app uses it.
+- **Hybrid is not the top scorer overall.** Meaning-only is ahead by about one question in 32. With only 42 policy sections the embedding model copes with exact terms too; keyword search matters more as the documents grow.
+- **Precision@5 cannot reach 1.0 here.** A question has only one to three relevant sections, so the best possible average is 0.325.
+- **The exact-term questions found a real bug.** Keyword search stemmed each word twice, so "licensed financial adviser" matched nothing. It is fixed and has a test.
 
 **The fraud model, on 242 transfers it never saw** (11 of them fraud):
 
@@ -129,7 +142,7 @@ Two honest notes. Precision@5 cannot reach 1.0 here, because a question has only
 
 The data is synthetic and the test set is small, so read this as "the pipeline works", not as real-world accuracy.
 
-**The code:** 114 automated tests run on every push, against a real Postgres database. They include two transfers racing for the same balance, a repeated click, a customer reaching for someone else's account, and the assistant being asked for things outside its tools.
+**The code:** 117 automated tests run on every push, against a real Postgres database. They include two transfers racing for the same balance, a repeated click, a customer reaching for someone else's account, and the assistant being asked for things outside its tools.
 
 Full results: [`evals/results-golden.md`](evals/results-golden.md), [`evals/results-retrieval.md`](evals/results-retrieval.md), [`evals/results-chatbot.md`](evals/results-chatbot.md), [`evals/results-agent.md`](evals/results-agent.md).
 
@@ -213,7 +226,7 @@ Demo-only accounts that share the password `puffin-demo-2026`. Never reuse it an
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                      # 114 tests, no API keys needed
+.venv/bin/python -m pytest                      # 117 tests, no API keys needed
 .venv/bin/python ../evals/golden_eval.py        # 39 cases against the real models
 .venv/bin/python ../evals/retrieval_eval.py     # ranking measures for the policy search
 ```

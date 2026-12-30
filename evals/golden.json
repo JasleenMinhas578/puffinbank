@@ -241,6 +241,150 @@
       ]
     }
   ],
+  "policy_exact_terms": [
+    {
+      "id": "X01",
+      "question": "paper statement fee",
+      "doc": "Fees",
+      "section": "Paper statement fee",
+      "also_relevant": []
+    },
+    {
+      "id": "X02",
+      "question": "60 days",
+      "doc": "Disputes",
+      "section": "When you can dispute",
+      "also_relevant": []
+    },
+    {
+      "id": "X03",
+      "question": "overdraft fees",
+      "doc": "Overdrafts",
+      "section": "Overdraft fees",
+      "also_relevant": [
+        [
+          "Overdrafts",
+          "No overdrafts"
+        ]
+      ]
+    },
+    {
+      "id": "X04",
+      "question": "00:00 UTC",
+      "doc": "Transfer limits",
+      "section": "Daily limit",
+      "also_relevant": []
+    },
+    {
+      "id": "X05",
+      "question": "deposit insurance",
+      "doc": "Investing",
+      "section": "Not insured",
+      "also_relevant": []
+    },
+    {
+      "id": "X06",
+      "question": "audit log administrators",
+      "doc": "Privacy",
+      "section": "Who can see your data",
+      "also_relevant": [
+        [
+          "Privacy",
+          "AI features"
+        ]
+      ]
+    },
+    {
+      "id": "X07",
+      "question": "seven years",
+      "doc": "Account closure",
+      "section": "Records after closure",
+      "also_relevant": []
+    },
+    {
+      "id": "X08",
+      "question": "10 business days",
+      "doc": "Disputes",
+      "section": "What happens next",
+      "also_relevant": []
+    },
+    {
+      "id": "X09",
+      "question": "minimum balance",
+      "doc": "Fees",
+      "section": "Monthly account fee",
+      "also_relevant": []
+    },
+    {
+      "id": "X10",
+      "question": "licensed financial adviser",
+      "doc": "Investing",
+      "section": "No personal advice",
+      "also_relevant": []
+    },
+    {
+      "id": "X11",
+      "question": "minimum transfer amount",
+      "doc": "Transfer limits",
+      "section": "Minimum amount",
+      "also_relevant": []
+    },
+    {
+      "id": "X12",
+      "question": "complaints",
+      "doc": "Customer support",
+      "section": "Complaints",
+      "also_relevant": []
+    },
+    {
+      "id": "X13",
+      "question": "card replacement",
+      "doc": "Fees",
+      "section": "Card replacement fee",
+      "also_relevant": [
+        [
+          "Card freezing",
+          "Lost or stolen cards"
+        ]
+      ]
+    },
+    {
+      "id": "X14",
+      "question": "yearly fund fee",
+      "doc": "Investing",
+      "section": "Fees",
+      "also_relevant": [
+        [
+          "Investing",
+          "What you can invest in"
+        ]
+      ]
+    },
+    {
+      "id": "X15",
+      "question": "risk level 3",
+      "doc": "Investing",
+      "section": "Risk levels",
+      "also_relevant": [
+        [
+          "Investing",
+          "What you can invest in"
+        ]
+      ]
+    },
+    {
+      "id": "X16",
+      "question": "refund after dispute",
+      "doc": "Disputes",
+      "section": "Refunds",
+      "also_relevant": [
+        [
+          "Disputes",
+          "What happens next"
+        ]
+      ]
+    }
+  ],
   "policy_unanswerable": [
     {
       "id": "U01",
